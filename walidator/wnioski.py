@@ -43,7 +43,25 @@ def _wlasny(k, opis):
     return len(d_) == 3 and k[2] == f"{d_[2]}.{d_[1]}.{d_[0]}" and k[3] in opis
 
 
-def wyczerpanie(cfg, nagl, wiersze, dzis, bu, zw, limit=None):
+def zweryfikowane(path, nagl, wiersze):
+    """rows confirmed by a source document (weryfikacja.csv: data,typ,sprawa,kwota,zrodlo,dokument) -> {row index: document}.
+    A row confirmed by a document is not a plausible data error; a shared transfer's split stays an assumption."""
+    import csv as _csv
+    if not path:
+        return {}
+    ver = {}
+    for r in _csv.DictReader(open(path, encoding="utf-8")):
+        ver[(r["data"], r["typ"], r["sprawa"], r["kwota"], r["zrodlo"])] = r["dokument"]
+    out = {}
+    for i, r in enumerate(wiersze):
+        d = dict(zip(nagl, r))
+        k = (d.get("data"), d.get("typ"), d.get("sprawa"), d.get("kwota"), d.get("zrodlo"))
+        if k in ver:
+            out[i] = ver[k]
+    return out
+
+
+def wyczerpanie(cfg, nagl, wiersze, dzis, bu, zw, limit=None, pewne=None):
     """Removes rows in combinations of growing size with NO fixed limit: stops only when a level removes no new
     finding (exhausted) or every combination of the relevant rows has been tried. limit=None = no limit."""
     idx = {O.opis_wiersza(nagl, r): i for i, r in enumerate(wiersze) if r and not (r[0] or "").lstrip().startswith("#")}
@@ -51,9 +69,16 @@ def wyczerpanie(cfg, nagl, wiersze, dzis, bu, zw, limit=None):
     for v in zw.values():
         for r in v:
             licz[r] += 1
-    kand = [r for r, _ in sorted(licz.items(), key=lambda x: -x[1]) if r in idx]
+    if pewne:
+        # with a verification file: EVERY row not confirmed by a document is a candidate (from the ground up)
+        kand = [O.opis_wiersza(nagl, r) for i, r in enumerate(wiersze)
+                if r and not (r[0] or "").lstrip().startswith("#") and i not in pewne]
+        kand = [k for k in dict.fromkeys(kand) if k in idx]
+    else:
+        kand = [r for r, _ in sorted(licz.items(), key=lambda x: -x[1]) if r in idx]
     upadle = {}                                   # finding -> (level, rows)
     for k, rr in zw.items():
+        rr = [x for x in rr if x in kand]
         if rr:
             upadle[k] = (1, [rr[0]])
     poziomy = [dict(poziom=1, nowe=len(upadle))]
@@ -111,13 +136,15 @@ def kwoty_w_danych(nagl, wiersze):
     return out
 
 
-def zbuduj(sp_path, zd_path, dzis, limit=None):
+def zbuduj(sp_path, zd_path, dzis, limit=None, wer_path=None):
     cfg = json.load(open(sp_path, encoding="utf-8"))
     nagl, wiersze = O._wiersze(zd_path)
     bu, bp, zw, pw, zz, pz = O.analiza(cfg, nagl, wiersze, dzis)
     c, s, z = W.wczytaj(sp_path, zd_path)
     licz, nsc = SCN.odpornosc(c, s, z, W.d(dzis))
-    wy = wyczerpanie(cfg, nagl, wiersze, dzis, bu, zw, limit)
+    pewne = zweryfikowane(wer_path, nagl, wiersze)
+    wy = wyczerpanie(cfg, nagl, wiersze, dzis, bu, zw, limit, pewne)
+    wy["zweryfikowane"] = len(pewne)
     minima, zabojcy, _ = podzial(sp_path, zd_path, dzis)
     kw = kwoty_w_danych(nagl, wiersze)
     idx = {O.opis_wiersza(nagl, r): i for i, r in enumerate(wiersze) if r and not (r[0] or "").lstrip().startswith("#")}
@@ -173,9 +200,10 @@ def zbuduj(sp_path, zd_path, dzis, limit=None):
         if n >= 2:
             for r in rows:
                 wazn[r] += 1
-    top = sorted(wazn.items(), key=lambda x: -x[1])[:5]
+    potw = {O.opis_wiersza(nagl, wiersze[i]) for i in pewne}
+    top = sorted(((r, v) for r, v in wazn.items() if r not in potw), key=lambda x: -x[1])[:5]   # confirmed rows need no check
     if top:
-        W_.append(dict(t="Wiersze do sprawdzenia w dokumentach najpierw (najwięcej zależności, z parami i trójkami): " + "; ".join(r for r, _ in top) + ".",
+        W_.append(dict(t="Wiersze niepotwierdzone dokumentem, do sprawdzenia najpierw (najwięcej zależności, z parami i trójkami): " + "; ".join(r for r, _ in top) + ".",
                        chk=lambda top=top: all(r in idx for r, _ in top), waga=0.8))
     # fact check
     ok, odrzucone = [], []
@@ -202,6 +230,9 @@ def raport(r):
          "*Only an aid for parties and lawyers – not legal advice. Jurysdykcja: tylko prawo polskie. Wnioski wyciąga narzędzie samo; "
          "każdy jest ponownie przeliczony niezależną drogą, a każda kwota sprawdzona w danych. Bez opinii, bez twierdzeń o zamiarze, bez wyroków.*", "",
          f"**Analiza:** {st}. Poziomy: " + ", ".join(f"{p['poziom']} → nowe {p['nowe']}" for p in wy["poziomy"]) + ".", "",
+         (f"**Podstawa:** {wy['zweryfikowane']} wierszy potwierdzonych dokumentem źródłowym nie jest traktowanych jako możliwy błąd danych; "
+          f"możliwe błędy szukane w pozostałych {len(wy['kandydaci'])} wierszach (wszystkich, bez wyboru)." if wy.get("zweryfikowane") else
+          "**Podstawa:** brak pliku weryfikacji – możliwe błędy szukane w wierszach, od których cokolwiek zależy."), "",
          f"**Wnioski sprawdzone:** {len(r['wnioski'])} · **odrzucone przy sprawdzaniu:** {len(r['odrzucone'])}", "", "## Wnioski (od najmocniejszych)", ""]
     L += [f"{i}. {w['t']} — SPRAWDZONE" for i, w in enumerate(r["wnioski"], 1)]
     if r["odrzucone"]:
@@ -216,8 +247,9 @@ def main(argv=None):
     ap.add_argument("--sprawy", default="sprawy.json"); ap.add_argument("--zdarzenia", default="zdarzenia.csv")
     ap.add_argument("--dzis", default=dt.date.today().isoformat()); ap.add_argument("--glebokosc", type=int, default=None, help="default: no limit, run until exhausted")
     ap.add_argument("--out", default="wnioski.md")
+    ap.add_argument("--zweryfikowane", help="weryfikacja.csv – rows confirmed by source documents; only the others are treated as possible data errors")
     a = ap.parse_args(argv)
-    r = zbuduj(a.sprawy, a.zdarzenia, a.dzis, a.glebokosc)
+    r = zbuduj(a.sprawy, a.zdarzenia, a.dzis, a.glebokosc, a.zweryfikowane)
     open(a.out, "w", encoding="utf-8").write(raport(r))
     print(f"wnioski: {len(r['wnioski'])} sprawdzonych, {len(r['odrzucone'])} odrzuconych, "
           f"wyczerpanie: {r['wyczerpanie']['wyczerpane'] or 'NIE'} → {a.out}")

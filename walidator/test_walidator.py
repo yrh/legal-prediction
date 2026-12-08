@@ -332,3 +332,21 @@ def test_przydziel_czesc_z():
     zd = [Z("2026-05-09", "A", D("534.24"), "przelew (część z 571,42)", 1), Z("2026-05-09", "B", D("37.18"), "przelew (część z 571,42)", 2)]
     out = S.przydziel(zd, "6")
     assert len(out) == 1 and out[0].kwota == D("571.42") and out[0].sprawa == "A"
+
+
+def test_wnioski_zweryfikowane():
+    """rows confirmed by a document are not treated as possible data errors and are never listed 'to verify'"""
+    import wnioski as WN, csv as _csv
+    root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "przyklad")
+    sp, zd = os.path.join(root, "sprawy.json"), os.path.join(root, "zdarzenia.csv")
+    rows = [r for r in _csv.DictReader(l for l in open(zd, encoding="utf-8") if not l.startswith("#"))]
+    tmp = tempfile.mkdtemp(); wp = os.path.join(tmp, "w.csv")
+    with open(wp, "w", encoding="utf-8", newline="") as f:
+        w = _csv.writer(f); w.writerow(["data", "typ", "sprawa", "kwota", "zrodlo", "dokument"])
+        pob = [r for r in rows if r["typ"] == "POBRANIE"]
+        for r in pob:
+            w.writerow([r["data"], r["typ"], r["sprawa"], r["kwota"], r["zrodlo"], "wyciąg (test)"])
+    r = WN.zbuduj(sp, zd, "2026-12-08", wer_path=wp)
+    assert r["wyczerpanie"]["zweryfikowane"] == len(pob) and not r["odrzucone"]
+    lista = [w["t"] for w in r["wnioski"] if w["t"].startswith("Wiersze niepotwierdzone")]
+    assert all(" POBRANIE " not in t for t in lista)

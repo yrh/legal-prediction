@@ -191,7 +191,7 @@ def s6_dane(cfg, nagl, wiersze, dzis):
     return bl
 
 
-def sprawdz(sp_path, zd_path, dzis, poprzedni=None, errata_path=None):
+def sprawdz(sp_path, zd_path, dzis, poprzedni=None, errata_path=None, wer_path=None):
     cfg = json.load(open(sp_path, encoding="utf-8"))
     nagl, wiersze = O._wiersze(zd_path)
     wyn = {}
@@ -237,7 +237,7 @@ def sprawdz(sp_path, zd_path, dzis, poprzedni=None, errata_path=None):
     wyn["S7"] = s7
     gl = glebokie(cfg, nagl, wiersze, dzis, sp_path, zd_path, ustalenia, hot)
     # S8 – the tool's own conclusions: every one recomputed by an independent path; analysis run with no limit
-    wn = WN.zbuduj(sp_path, zd_path, dzis)
+    wn = WN.zbuduj(sp_path, zd_path, dzis, wer_path=wer_path)
     wyn["S8"] = [f"conclusion rejected: {w['t'][:90]}… ({'; '.join(w['bledy'])})" for w in wn["odrzucone"]]
     if not wn["wyczerpanie"]["wyczerpane"]:
         wyn["S8"].append("analysis not exhausted")
@@ -311,9 +311,10 @@ def main(argv=None):
     ap.add_argument("--rejestr", default="bledy_auto.json"); ap.add_argument("--status", default="status_samokontroli.json")
     ap.add_argument("--out", default="status_samokontroli.md")
     ap.add_argument("--wnioski", default="wnioski.md", help="the tool's own fact-checked conclusions")
+    ap.add_argument("--zweryfikowane", help="weryfikacja.csv – rows confirmed by source documents")
     a = ap.parse_args(argv)
     poprz = json.load(open(a.status, encoding="utf-8")) if os.path.exists(a.status) else None
-    r = sprawdz(a.sprawy, a.zdarzenia, a.dzis, poprz)
+    r = sprawdz(a.sprawy, a.zdarzenia, a.dzis, poprz, wer_path=a.zweryfikowane)
     rej = json.load(open(a.rejestr, encoding="utf-8")) if os.path.exists(a.rejestr) else []
     rej, nowe = aktualizuj_rejestr(rej, r["wyn"], a.dzis)
     json.dump(rej, open(a.rejestr, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
