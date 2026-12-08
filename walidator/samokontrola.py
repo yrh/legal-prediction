@@ -274,8 +274,9 @@ def status_md(st):
     for ch, opis in CHECKS.items():
         r = st["checks"].get(ch, [])
         L.append(f"| {ch} | {opis} | {'PASS' if not r else 'FAIL: ' + '; '.join(r[:3])} |")
-    L += ["", "## Dependency analysis – rows to verify first", "",
-          "Input rows on which the most findings depend. If one of these rows is wrong, every listed finding changes.", ""]
+    L += ["", "## Dependency analysis – rows the most findings depend on", "",
+          "If one of these rows is wrong, every listed finding changes. Rows already confirmed by a source document "
+          "(--zweryfikowane) need no further check – the list of rows still to verify is in the conclusions (wnioski).", ""]
     if st["hot"]:
         L += ["| Row | Findings depending on it |", "|---|---|"]
         L += [f"| {r} | {len(v)}: {', '.join(v[:4])}{' …' if len(v) > 4 else ''} |" for r, v in st["hot"][:10]]
