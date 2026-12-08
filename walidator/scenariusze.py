@@ -104,6 +104,18 @@ def scenariusze():
     return out
 
 
+def odpornosc(cfg, sprawy, zd0, dzis):
+    """number of scenarios (out of all) in which each finding (rule, date, case) appears"""
+    SC = scenariusze()
+    licz = defaultdict(int)
+    for sc in SC:
+        w = SW(cfg, sprawy, przydziel(zd0, sc.podzial), dzis, sc)
+        for x in w.run():
+            if x["status"] in ("DO_OCENY", "NARUSZENIE"):
+                licz[klucz(x)] += 1
+    return licz, len(SC)
+
+
 def klucz(u):
     """Tożsamość ustalenia niezależna od kwot – reguła, data, sprawa."""
     return (u["regula"], u["data"], u["sprawa"])

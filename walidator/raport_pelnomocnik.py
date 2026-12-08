@@ -26,6 +26,7 @@ from collections import defaultdict
 import walidator_egzekucji as W
 import badanie as B
 import omylnosc as O
+import scenariusze as SCN
 
 try:
     sys.stdout.reconfigure(encoding="utf-8")
@@ -64,13 +65,13 @@ NAZWY = {
 }
 T = {
     "en": dict(title="First-pass report for the legal representative", juris="Only an aid for parties and lawyers – not legal advice, does not replace a lawyer. Jurisdiction: Polish law only. Check every provision by hand.",
-               legend="Status: CONFIRMED IN DATA = survives removal of any single input row and every assumption variant · PROBABLE = depends on a listed row or assumption · OPEN = needs a missing document.",
+               legend="Status: CONFIRMED IN DATA = at least one finding survives removal of any single input row, every assumption variant and all scenarios · PROBABLE = depends on a listed row or assumption · OPEN = needs a missing document.",
                look="Look at first", n="#", what="What", status="Status", where="Where", count="Count", prov="Provisions",
                enf="Enforcement", civ="Civil (pointer)", crim="Criminal (pointer)", depends="Depends on", missing="Documents that would settle the OPEN points",
                cross="Civil and criminal provisions are pointers to examine, not findings: they need damage, fault or intent, which numbers alone cannot establish.",
                conf="CONFIRMED IN DATA", prob="PROBABLE", open="OPEN", check="(to verify)", asym="Asymmetry", bound="Boundary patterns"),
     "pl": dict(title="Raport wstępny dla pełnomocnika", juris="Narzędzie wyłącznie pomocnicze dla stron i prawników – nie jest poradą prawną i nie zastępuje prawnika. Jurysdykcja: tylko prawo polskie. Każdy przepis sprawdzić ręcznie.",
-               legend="Status: POTWIERDZONE W DANYCH = odporne na usunięcie dowolnego wiersza i każdy wariant założeń · PRAWDOPODOBNE = zależy od wskazanego wiersza lub założenia · OTWARTE = brak dokumentu.",
+               legend="Status: POTWIERDZONE W DANYCH = co najmniej jedno ustalenie odporne na usunięcie dowolnego wiersza, każdy wariant założeń i wszystkie scenariusze · PRAWDOPODOBNE = zależy od wskazanego wiersza lub założenia · OTWARTE = brak dokumentu.",
                look="Na co zwrócić uwagę najpierw", n="#", what="Co", status="Status", where="Gdzie", count="Liczba", prov="Przepisy",
                enf="Egzekucja", civ="Cywilne (wskazówka)", crim="Karne (wskazówka)", depends="Zależy od", missing="Dokumenty, które rozstrzygną punkty OTWARTE",
                cross="Przepisy cywilne i karne to wskazówki do zbadania, nie ustalenia: wymagają szkody, winy lub zamiaru, których same liczby nie wykazują.",
@@ -86,6 +87,10 @@ def zbuduj(cfg, naglowek, wiersze, dzis, lang="en"):
     c, s, z = W.wczytaj(sp, zd)
     w = W.Walidator(c, s, z, W.d(dzis)); u = w.run()
     b = B.Badanie(w); b.run(); asym = b.asymetria(); gran = b.granice()
+    # scenario robustness (fee variants, expenses, split of shared transfers, due-date reading) – found missing in the
+    # production validation of 08.12.2026: fallibility alone did not cover these assumptions
+    c2, s2, z2 = W.wczytaj(sp, zd)
+    licz, nsc = SCN.odpornosc(c2, s2, z2, W.d(dzis))
     grupy = defaultdict(list)
     for x in u:
         if x["regula"] == "R3" and "przy braku zaległej" not in x["fakt"]:
@@ -99,14 +104,20 @@ def zbuduj(cfg, naglowek, wiersze, dzis, lang="en"):
             st, zal = "open", []
         else:
             krucha = [k for k in klucze if zw.get(k) or zz.get(k)]
-            # a group is CONFIRMED if at least one of its findings is robust (survives any single error)
-            st = "conf" if len(krucha) < len(klucze) else "prob"
+            sc_ok = [k for k in klucze if licz.get((k[0], k[2], k[3]), 0) == nsc]
+            mocne = [k for k in klucze if k not in krucha and k in sc_ok]
+            # CONFIRMED only if at least one finding survives every single-row error, every assumption variant
+            # AND all scenarios; the count of such findings is shown
+            st = "conf" if mocne else "prob"
             zal = sorted({d for k in krucha for d in (zw.get(k, []) + zz.get(k, []))})[:4]
+            if len(sc_ok) < len(klucze):
+                zal.append(f"{len(klucze) - len(sc_ok)}/{len(klucze)} not in all {nsc} scenarios (fee, expenses, transfer split, due-date reading)")
         def _klucz(v):
             m = re.search(r"(\d{2})\.(\d{2})\.(\d{4})", v)
             return (m.group(3), m.group(2), m.group(1)) if m else ("9999", "", v)
         gdzie = sorted({f"{x['data']} ({x['sprawa']})" for x in lst}, key=_klucz)
-        punkty.append(dict(r=r, st=st, n=len(lst), gdzie=gdzie, zal=zal))
+        punkty.append(dict(r=r, st=st, n=len(lst), gdzie=gdzie, zal=zal,
+                           mocne=len(mocne) if st != "open" else 0))
     kolej = {"conf": 0, "prob": 1, "open": 2}
     waga = {"R4": 0, "R2": 1, "R3": 2, "R8": 3, "R5": 4, "R7": 5, "R1": 6}
     punkty.sort(key=lambda p: (kolej[p["st"]], waga.get(p["r"], 9)))
@@ -117,7 +128,8 @@ def zbuduj(cfg, naglowek, wiersze, dzis, lang="en"):
             return a.split(" – ")[0].replace("(counter-provision)", "(kontrprzepis)").replace(
                 "(only if the elements are present – not shown by numbers)", "(tylko przy spełnieniu znamion – liczby ich nie wykazują)") if lang == "pl" else a
         fmt = lambda xs: "; ".join(_pl(a) + ("" if v == "ok" else f" {t['check']}") for a, v in xs) or "—"
-        L += [f"### {i}. {nz[p['r']]} — **{t[p['st']]}** ({t['count']}: {p['n']})",
+        mocne_txt = (f"; robust in everything: {p['mocne']}" if lang == "en" else f"; odporne na wszystko: {p['mocne']}") if p["st"] != "open" else ""
+        L += [f"### {i}. {nz[p['r']]} — **{t[p['st']]}** ({t['count']}: {p['n']}{mocne_txt})",
               f"- **{t['where']}:** {', '.join(p['gdzie'][:6])}{' …' if len(p['gdzie']) > 6 else ''}",
               f"- **{t['enf']}:** {fmt(pr.get('enf', []))}",
               f"- **{t['civ']}:** {fmt(pr.get('civ', []))}",

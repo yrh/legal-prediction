@@ -53,6 +53,7 @@ Status: design, 2026-12-08. Parts already implemented are marked in [ROADMAP.md]
    - Assumption sensitivity: cost buffer 0/10/20/50%, Art. 115 KC shift on/off, knowledge date ±30 days.
    - Error propagation: errors recorded in `bledy_analizy.json` (wrong row, wrong assumption) are applied and every changed finding and YES/NO answer is listed.
    - Classes: ROBUST, ROW-DEPENDENT (verify the listed rows first), ASSUMPTION (state the assumption).
+   - Production validation (08.12.2026) found a gap: fallibility did not cover the scenario assumptions (fee variants, expenses, split of shared transfers, reading of the due date). The lawyer report now marks a group CONFIRMED only if at least one finding also holds in all 54 scenarios, and shows how many findings are robust in everything.
    - The check already found a defect in the tool itself: with no freeze snapshot after the knowledge date, the answer was "limited: YES" instead of "NO DATA". Fixed.
 5. **Scenarios.** For every unknown (no settlement statement, no delivery date) the engine computes all variants. Only what holds in every variant goes into the report ("robust"). The rest is described as depending on the missing document.
 6. **Output**: YES / NO / NO DATA questions, with FACT, THESIS, provision and missing evidence under each.
