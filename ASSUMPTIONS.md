@@ -1,0 +1,42 @@
+# Assumptions, known errors and limits (as they are)
+
+The project is open, so the only limits are those that can be justified. This document describes how things are, not how they should be.
+
+## How the project is built
+- The code, tests and documentation are written by **Claude (AI, Anthropic)** across many separate sessions started by the maintainer. No session remembers the previous one; the repository carries the continuity (code, tests, results changelog).
+- Nothing runs in the background. Nothing learns on its own between sessions.
+- The maintainer (**yrh**) provides data from one real case (anonymised), requirements and verification, and approves every publication.
+- Every commit has an author (Claude) and a committer (yrh).
+
+## Project assumptions
+1. Fact (data and arithmetic) is separated from thesis (fact + provision + counter-provision). The tool issues no verdicts.
+2. Deadlines follow Art. 111 § 1 and Art. 115 of the Civil Code (KC): an instalment due "by X" is in arrears from X+1; a Saturday or public holiday moves the end of the deadline.
+3. User data stays on the user's computer and is shared only after anonymisation.
+4. Anyone may change rules and dependencies. Every change passes checks K1–K5, and any change in results must be logged publicly.
+5. The legal knowledge base accepts only text that matches the official source (Polish Parliament API, ELI).
+6. The target model is distributed: no central server, anonymous signals.
+7. Communication rule: say less than is actually there.
+
+## Where the project is wrong or cannot do things today
+| Area | As it is |
+|---|---|
+| Data | Rules tested on **one** real case (maintenance payments, two enforcement titles) and synthetic data. Accuracy on other cases is unknown. |
+| Community calibration | Designed and partly coded (export/import of ratings). No data yet. Votes do not decide what the law says – statutes and courts do. Votes will be skewed, because mostly people unhappy with their enforcement will upload data. |
+| Statistics | Student's t-test with 3–6 observations has little power. The strongest evidence is arithmetic (amounts constant to the cent), not p-values. |
+| Self-learning, brainstorming | Design only (ALGORITHM.md). No code. |
+| Signed signals, participant IDs, aggregation | Design only. No code. |
+| Provision verification | The corpus in the repository holds **test excerpts**. Full texts are fetched by `rag_prawo.py ingest` from the Polish Parliament API. Results read from the API may need checking against the Journal of Laws (*Dziennik Ustaw*). |
+| Bailiff costs | The tool assumes a 10% buffer (Art. 27 UKK). Actual costs are known only from the bailiff's settlement statement (*karta rozliczeniowa*). |
+| Input data | Results are only as good as the data the user enters. An error in a bank statement means an error in the result. |
+| Scope | Bailiff enforcement only (maintenance payments). Civil and criminal law are plans, and each area is a separate, large project. |
+| C++ program | Started: only the deadline calendar is ported, with a 1:1 test against Python over 5,844 days, built on Linux and Windows in CI. Rules and installers are still a plan. |
+| Docker | Image is defined but not yet built in CI. |
+| Language | Documentation is in English; code identifiers and some program output are still Polish. |
+
+## Limits that stay (and why)
+- **No personal data in the repository**: protection of people, GDPR.
+- **K1–K5 checks on every change**: protection against injection and silent result changes.
+- **Publications under the maintainer's name require his confirmation**: it is his name.
+- **The tool issues no verdicts**: it is neither a court nor a legal representative.
+
+Otherwise no limits: code, rules, sample data, results changelog and errors are all public.

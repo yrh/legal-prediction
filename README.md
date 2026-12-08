@@ -1,91 +1,105 @@
-# Legal prediction – audyt egzekucji
+# legal-prediction – bailiff enforcement audit
 
-> **Jawność autorstwa:** kod, algorytm i dokumentację pisze **Claude (AI, Anthropic)** – jest autorem commitów (pole *author*). Opiekun repozytorium (**yrh**) jest *committerem*: zatwierdza i publikuje, dostarcza dane i wymagania. Każdy commit pokazuje oba pola. Szczegóły: [AUTORZY.md](AUTORZY.md).
+> **Transparent authorship:** the code, algorithm and documentation are written by **Claude (AI, Anthropic)**, who is the commit *author*. The maintainer (**yrh**) is the *committer*: provides data and requirements, verifies and approves. Every commit shows both fields. Details: [AUTHORS.md](AUTHORS.md).
 
-> **Roadmap (EN), fazy i status:** [ROADMAP.md](ROADMAP.md). **Ścieżka nauki na tym repo:** [NAUKA.md](NAUKA.md).
+> **Roadmap with honest status:** [ROADMAP.md](ROADMAP.md) · **Assumptions, known errors and limits:** [ASSUMPTIONS.md](ASSUMPTIONS.md) · **Learning path on this repo:** [LEARNING.md](LEARNING.md)
 
-> **Założenia, znane błędy i ograniczenia – stan faktyczny:** [ZALOZENIA.md](ZALOZENIA.md). Kod pisze Claude w wielu osobnych sesjach; ciągłość niesie repozytorium.
+> **Results transparency:** every change that alters results is logged in [bezpieczenstwo/RESULTS_CHANGELOG.md](bezpieczenstwo/RESULTS_CHANGELOG.md) – what changed against the previous snapshot and in which commit. Without that entry the change is blocked.
 
-> **Jawność wyników:** każda zmiana, która zmienia wyniki, jest zapisana w [bezpieczenstwo/ZMIANY_WYNIKOW.md](bezpieczenstwo/ZMIANY_WYNIKOW.md): co się zmieniło względem poprzedniego zrzutu (snapshotu) i w którym commicie. Bez takiego wpisu kontrola blokuje zmianę.
+> **Data is anonymised. Anyone may change the rules. Every change passes automated security checks:** privacy, injection, data schema, unsafe code and result stability. Details: [SECURITY.md](SECURITY.md).
 
-> **Dane są anonimizowane. Każdy ma prawo zmienić zależności. Każda zmiana przechodzi automatyczną kontrolę bezpieczeństwa:** prywatność, wstrzyknięcia, schemat danych, niebezpieczny kod i stabilność wyników. Kod, który próbuje cokolwiek wstrzyknąć albo destabilizować wyniki, nie wchodzi. Szczegóły: [BEZPIECZENSTWO.md](BEZPIECZENSTWO.md).
+> **RAG knowledge base – one rule:** anyone can submit a legal provision (`spolecznosc/rag_kwarantanna/`), but only what passes validation gets in: match with the official text from the Polish Parliament API (ELI), no injection or personal data, no contradiction with the base, no drop in retrieval accuracy.
 
-> **Baza RAG – jedna zasada:** każdy może wgrać fragment przepisu (`spolecznosc/rag_kwarantanna/`), ale do systemu wchodzi tylko to, co przejdzie walidację: zgodność z oficjalnym tekstem z API Sejmu, brak wstrzyknięć i danych osobowych, brak sprzeczności z bazą, brak spadku trafności.
+> **Distributed (as it is today):** no central server, no central case database. Everyone computes locally (CPU); case data never leaves the user's computer. Working today: anonymiser, anonymous export/import of ratings, checks on every change. **In preparation** (described in [ALGORITHM.md](ALGORITHM.md), sections 5 and 5a, no code yet): signed signals, participant IDs, distributed aggregation, daily cycle.
 
-> **Projekt rozproszony (stan faktyczny):** nie ma centralnego serwera ani centralnej bazy spraw. Każdy liczy u siebie (CPU), a dane sprawy nie opuszczają jego komputera. Działa już: anonimizator, eksport i import anonimowych ocen (`rag_prawo.py eksport/importuj`) oraz kontrola każdej zmiany. **W przygotowaniu** (opis w [ALGORYTM.md](ALGORYTM.md), pkt 5 i 5a, jeszcze bez kodu): podpisane sygnały, unikalne ID uczestnika, agregacja rozproszona i cykl dzienny.
+An open tool that detects anomalies in bailiff enforcement (*egzekucja komornicza*), starting with maintenance payments (*alimenty*).
 
-Otwarte narzędzie do wykrywania anomalii w egzekucji komorniczej (na początek: alimenty), które z czasem ma prowadzić do prawniczego konsensusu budowanego przez użytkowników.
+## Why
 
-## Motyw
+A debtor or creditor has bank statements, account-freeze snapshots and letters, but no tool that puts them next to the law. A lawyer costs money, and the bailiff (*komornik*) does not have to explain anything. This project does three things:
 
-Dłużnik albo wierzyciel ma wyciągi bankowe, zrzuty blokad i pisma, ale nie ma narzędzia, które zestawi je z przepisami. Prawnik to koszt, a komornik nie musi niczego tłumaczyć. Ten projekt robi trzy rzeczy:
+1. **Calculates** – the balance day by day, freezes against what is owed, deductions against the deadlines in the enforcement title (*tytuł wykonawczy*).
+2. **Shows dependencies** – "I see a dependency: fact ↔ provision", with the counter-argument and what would settle it. **It never issues a verdict.** Judgment belongs to a lawyer, an authority or a court.
+3. **Is meant to learn from users.** Anyone can mark a finding as accurate or not and add whether it worked (court upheld, authority corrected). Ratings can already be exported and imported anonymously. Calibration on many ratings needs data that does not exist yet – today this is an assumption, not a result. Every legal error found goes to the errata register and guards later analyses – this works now.
 
-1. **Liczy** – saldo dzień po dniu, blokady wobec należności, pobrania wobec terminów z tytułu wykonawczego.
-2. **Pokazuje zależności** – „widzę zależność: fakt ↔ przepis”, z kontrargumentem i tym, co sprawę rozstrzyga. **Nigdy nie wydaje wyroku.** Ocenę robi prawnik, organ albo sąd.
-3. **Ma się uczyć od użytkowników.** Każdy może oznaczyć wskazanie jako trafne albo nietrafne i dopisać, czy zadziałało (sąd uwzględnił, organ poprawił). Oceny można już eksportować i importować anonimowo. Kalibracja na dużej liczbie ocen wymaga jednak danych, których jeszcze nie ma, więc dziś to założenie, a nie wynik. Każdy wykryty błąd prawny trafia do rejestru błędów (errata) i od tej chwili pilnuje kolejnych analiz – to działa już teraz.
+Free and open. Runs on an ordinary computer (CPU); a CUDA GPU only speeds things up.
 
-Projekt jest darmowy i otwarty. Działa na zwykłym komputerze (CPU); karta graficzna z CUDA tylko przyspiesza.
+## What's inside
 
-## Co jest w środku
+Folder and file names are Polish legal/technical terms (see the glossary below).
 
-| Moduł | Co robi |
+| Module | What it does |
 |---|---|
-| `walidator/walidator_egzekucji.py` | reguły R1–R8 (przekazanie alimentów, blokady ponad należność, pobrania bez zaległości, zawiadomienia, wiedza organu, wpłata przed terminem), wątki poboczne A1–A7, pytania kontrolne TAK/NIE |
-| `walidator/scenariusze.py` | te same dane w 54 wariantach założeń (opłata, wydatki, podział przelewów, wymagalność) – pokazuje ustalenia **odporne** |
-| `walidator/razem.py` | kilka spraw jako jeden dług (np. dwoje dzieci, dwa terminy) |
-| `walidator/zaleznosci_dok.py` | zależności z dokumentów: odpowiedź w części spraw, adres organu, kanał komunikacji (predykcja), data wiedzy, stawka 3%, „zaległość” w dniu bez zaległości, dopisanie rat przed terminem, gmina |
-| `walidator/badanie.py` | tryb „dąż do wyniku”: każdą anomalię bada do końca – stawia hipotezy niewinne (koszty, druga sprawa, termin wg art. 115 KC) i próbuje je obalić, liczy test t-Studenta (SciPy; jeśli jest GNU Octave – liczy drugi raz i porównuje). Stan końcowy: POTWIERDZONA / WYJAŚNIONA / OTWARTA (z dokumentem, który rozstrzygnie) |
-| `walidator/anonimizuj.py` | zamienia Twoje dane na anonimowe (sprawy → S1, S2; daty przesunięte o wielokrotność 28 lat; kwoty × losowa liczba całkowita; opisy i adresy usunięte) – wyniki wszystkich reguł zostają identyczne, więc anonimowe dane można bezpiecznie wgrać i udostępnić |
-| `walidator/errata.json` | rejestr błędów prawnych – reguły kontrolne dla pism i wskazań |
-| `rag/rag_prawo.py` | RAG: aktualne teksty ustaw z API Sejmu (ELI) → wektory → kandydaci przepisów dla każdego faktu; oceny, sesje nauki, eksport/import ocen społeczności, lint pism |
-| `przyklad/` | zmyślone dane przykładowe |
+| `walidator/walidator_egzekucji.py` | rules R1–R8 (forwarding maintenance to the creditor, freezes above what is owed, deductions without arrears, notifications, authority's knowledge, payment before the deadline), side threads A1–A8, YES/NO control questions |
+| `walidator/scenariusze.py` | the same data under 54 assumption variants (fee, expenses, split of transfers, due dates) – shows **robust** findings |
+| `walidator/razem.py` | several cases as one debt (e.g. two children, two deadlines) |
+| `walidator/zaleznosci_dok.py` | dependencies from documents: reply in only some cases, authority address, communication channel (prediction), knowledge date, 3% rate, "arrears" on a day with none, instalments added before the deadline |
+| `walidator/badanie.py` | "pursue the result" mode: investigates every anomaly – proposes innocent hypotheses (costs, other case, deadline per Art. 115 KC) and tries to rule them out; Student's t-test (SciPy; cross-checked in GNU Octave when installed). End state: CONFIRMED / EXPLAINED / OPEN (with the document that would settle it) |
+| `walidator/anonimizuj.py` | anonymises your data (cases → S1, S2; dates shifted by a multiple of 28 years; amounts × random integer; descriptions and addresses removed) – all rule results stay identical |
+| `walidator/errata.json` | register of legal errors – control rules for letters and findings |
+| `rag/rag_prawo.py` | RAG: current statute texts from the Polish Parliament API (ELI) → vectors → candidate provisions for each fact; ratings, learning sessions, community export/import, letter lint |
+| `bezpieczenstwo/` | security gate K1–K5, RAG validation W1–W5, control questions, results baseline and changelog |
+| `cpp/` | native C++20 core (started: deadline calendar, 1:1 test against Python) |
+| `przyklad/` | synthetic sample data |
 
-Jest też wersja w przeglądarce (bez instalacji, dane nie opuszczają przeglądarki): strona „Audyt egzekucji alimentów”.
-
-## Szybki start (CPU)
+## Quick start (CPU)
 
 ```
-pip install torch sentence-transformers faiss-cpu pypdf
+pip install -r requirements.txt
+python -m pytest -q
+python bezpieczenstwo/kontrola.py
 cd walidator
-python walidator_egzekucji.py --sprawy ../przyklad/sprawy.json --zdarzenia ../przyklad/zdarzenia.csv --out raport.md
-python scenariusze.py   --sprawy ../przyklad/sprawy.json --zdarzenia ../przyklad/zdarzenia.csv
-python zaleznosci_dok.py --sprawy ../przyklad/sprawy.json --zdarzenia ../przyklad/zdarzenia.csv --dokumenty ../przyklad/dokumenty.csv --brzegowe
-cd ../rag
-python rag_prawo.py ingest        # pobiera aktualne teksty jednolite ustaw
-python rag_prawo.py index         # wektory (CPU: multilingual-e5-small; GPU: mmlw-retrieval-roberta-base)
-python rag_prawo.py szukaj --brzegowe
+python walidator_egzekucji.py --sprawy ../przyklad/sprawy.json --zdarzenia ../przyklad/zdarzenia.csv --out report.md
+python scenariusze.py --sprawy ../przyklad/sprawy.json --zdarzenia ../przyklad/zdarzenia.csv
+python badanie.py --sprawy ../przyklad/sprawy.json --zdarzenia ../przyklad/zdarzenia.csv
 ```
 
-Własne dane: skopiuj `przyklad/` do osobnego katalogu i ustaw `AUDYT_DANE=/ścieżka`. **Nie wrzucaj własnych danych do repozytorium.**
-Chcesz udostępnić swoją sprawę jako przykład dla innych? Najpierw: `python walidator/anonimizuj.py --sprawy moje/sprawy.json --zdarzenia moje/zdarzenia.csv --dokumenty moje/dokumenty.csv --wyjscie anon/` – i dopiero katalog `anon/` dołącz do `spolecznosc/sprawy/`.
+Or with Docker: `docker build -t legal-prediction . && docker run --rm legal-prediction`.
 
-## Jak pomóc w kalibracji
+Your own data: copy `przyklad/` to a separate folder. **Never commit your own data.** To share your case with others, anonymise it first: `python walidator/anonimizuj.py --sprawy my/sprawy.json --zdarzenia my/zdarzenia.csv --dokumenty my/dokumenty.csv --wyjscie anon/`, then add only `anon/` to `spolecznosc/sprawy/`.
+
+## Helping calibration
 
 ```
-python rag_prawo.py ocen "R2|09.05.2026|Sprawa A" KPC:889 trafne --wynik skuteczne
-python rag_prawo.py eksport moje_oceny.jsonl      # tylko: kod reguły, przepis, ocena, wynik, miesiąc
-python rag_prawo.py importuj spolecznosc/*.jsonl  # wagi z ocen wszystkich
-python rag_prawo.py nauka                         # douczenie wyszukiwarki; nowa wersja zostaje tylko, jeśli jest lepsza
+python rag/rag_prawo.py ocen "R2|09.05.2026|Sprawa A" KPC:889 trafne --wynik skuteczne
+python rag/rag_prawo.py eksport my_ratings.jsonl      # only: rule code, provision, rating, outcome, month
+python rag/rag_prawo.py importuj spolecznosc/*.jsonl  # weights from everyone's ratings
 ```
 
-Eksport nie zawiera treści faktów, kwot, dat zdarzeń, sygnatur, nazwisk ani adresów. Sprawdź plik przed wysłaniem.
+The export contains no facts, amounts, event dates, case numbers, names or addresses. Check the file before sending.
 
-## Zasady
+## Principles
 
-- Przepisy tylko z aktualnych tekstów jednolitych (ELI); przy każdym wskazaniu – wersja i liczba zmian po t.j.
-- Status zamiast wyroku: `NARUSZENIE` tylko tam, gdzie przepis podaje próg wprost (np. przekazanie alimentów po > 7 dniach), reszta `DO OCENY`.
-- Predykcja ≠ stan prawny: wnioski z zachowania organu są oznaczone jako predykcje.
-- Błąd znaleziony raz staje się regułą kontrolną (errata), fałszywy alarm – wyjątkiem.
+- Provisions only from current consolidated texts (ELI); every finding shows the version.
+- Status instead of verdict: `NARUSZENIE` (violation) only where the provision states a threshold explicitly; everything else is `DO_OCENY` (to be assessed).
+- Prediction ≠ legal status: conclusions drawn from an authority's behaviour are labelled as predictions.
+- An error found once becomes a control rule (errata); a false alarm becomes an exception.
+- Communication rule: say less than is actually there.
 
-To narzędzie nie jest poradą prawną.
+This tool is not legal advice.
 
-## Autor
+## Glossary (Polish terms kept as definitions)
 
-Kod i algorytm napisał **Claude** (model AI firmy Anthropic). Opiekun repozytorium dostarcza dane i wymagania – szczegóły w [AUTORZY.md](AUTORZY.md). Projekt algorytmu: [ALGORYTM.md](ALGORYTM.md).
+| Polish | English |
+|---|---|
+| komornik | court bailiff |
+| egzekucja komornicza | bailiff enforcement |
+| alimenty | maintenance (child support) payments |
+| tytuł wykonawczy | enforcement title |
+| dłużnik / wierzyciel | debtor / creditor |
+| zajęcie / blokada | seizure / account freeze |
+| zaległość / nadpłata | arrears / overpayment |
+| KPC, KC, UKomS, UKK | Code of Civil Procedure, Civil Code, Act on Court Bailiffs, Act on Bailiff Costs |
+| walidator, sprawy, zdarzenia, przyklad | validator, cases, events, sample |
+| bezpieczenstwo, spolecznosc, rag_kwarantanna | security, community, RAG quarantine |
 
-## Wymagania
+Code identifiers and some program output are still Polish; translation is in progress.
 
-Python 3.10+, `scipy` (test t). Opcjonalnie GNU Octave z pakietem `statistics` (drugie, niezależne liczenie testu t):
+## Requirements
+
+Python 3.10+, packages in `requirements.txt`. Optional: GNU Octave with the `statistics` package (independent second t-test computation):
 - Debian/Ubuntu: `sudo apt install octave octave-statistics`
 - Fedora: `sudo dnf install octave octave-statistics`
-- Windows: instalator ze strony octave.org, potem w Octave `pkg install -forge statistics`
+- Windows: installer from octave.org, then in Octave `pkg install -forge statistics`
+
+C++ core: CMake ≥ 3.20 and a C++20 compiler (GCC, Clang or MSVC).

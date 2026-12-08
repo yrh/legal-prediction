@@ -9,7 +9,7 @@ Legend: ✅ done (in code, tested) · 🟡 partly done · ⬜ design only / not 
 - ✅ Boundary scan (day before / day of / day after deadline)
 - ✅ Anomaly investigation ("pursue the result"): innocent hypotheses, Student's t-test, GNU Octave cross-check
 - ✅ Anonymiser (verified: identical results on anonymised data)
-- 🟡 Scenario engine for unknowns (54 variants; in the maintainer's local toolkit, not yet generic in the repo)
+- ✅ Scenario engine for unknowns (54 variants, `walidator/scenariusze.py`)
 - ⬜ More real cases from other people (validation beyond one case)
 
 ## Phase 2 – Security and transparency
@@ -18,7 +18,9 @@ Legend: ✅ done (in code, tested) · 🟡 partly done · ⬜ design only / not 
 - ✅ Public log of every change in results vs previous snapshot
 - ✅ RAG knowledge base: quarantine + validation W1–W5 against the official ELI text
 - ✅ Transparent authorship (author: Claude, committer: maintainer)
+- ✅ All documentation in English (Polish only as legal terms)
 - ⬜ Signed contributions
+- ⬜ Code identifiers and program output in English
 
 ## Phase 3 – Community and distribution
 - 🟡 Anonymous export/import of ratings
@@ -35,4 +37,4 @@ Legend: ✅ done (in code, tested) · 🟡 partly done · ⬜ design only / not 
 - ⬜ Criminal law
 - ⬜ Dependencies between areas
 
-Updated with every change. Known errors and limits: [ZALOZENIA.md](ZALOZENIA.md).
+Updated with every change. Known errors and limits: [ASSUMPTIONS.md](ASSUMPTIONS.md).

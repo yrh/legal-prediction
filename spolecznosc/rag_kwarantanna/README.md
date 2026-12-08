@@ -1,16 +1,18 @@
-# Kwarantanna RAG
+# RAG quarantine (rag_kwarantanna)
 
-Tu każdy może dodać (pull request) plik `.jsonl` z fragmentami przepisów. Jeden wiersz to:
+Anyone can add (via pull request) a `.jsonl` file with provisions. One line:
 
 ```json
 {"akt": "KPC", "art": "1083", "eli": "DU/2024/1568", "tekst": "Art. 1083. § 1. ..."}
 ```
 
-Do bazy wchodzi tylko to, co przejdzie `python bezpieczenstwo/walidacja_rag.py`:
-- W1 schemat,
-- W2 prywatność i wstrzyknięcia,
-- W3 zgodność ≥ 97% z tekstem z API Sejmu (ELI),
-- W4 brak sprzeczności z bazą,
-- W5 trafność na pytaniach kontrolnych nie spada.
+Fields keep their Polish names: `akt` = act abbreviation, `art` = article number, `eli` = ELI identifier, `tekst` = the provision's text (in Polish, as published).
 
-Zasada jest jedna: bez walidacji nic nie wchodzi.
+Only what passes `python bezpieczenstwo/walidacja_rag.py` enters the base:
+- W1 schema,
+- W2 privacy and injection,
+- W3 ≥ 97% match with the text from the Polish Parliament API (ELI),
+- W4 no contradiction with the base,
+- W5 no drop in accuracy on control questions.
+
+One rule: without validation nothing gets in.

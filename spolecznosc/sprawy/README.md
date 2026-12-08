@@ -1,1 +1,1 @@
-Anonimowe sprawy (wynik anonimizuj.py). Każda sprawa w osobnym katalogu.
+Anonymised cases (output of anonimizuj.py). One folder per case.

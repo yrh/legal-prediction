@@ -1,19 +1,25 @@
-# Jak współtworzyć
+# Contributing
 
-Każdy ma prawo zmienić zależności, ale każda zmiana wchodzi przez pull request i musi przejść `python bezpieczenstwo/kontrola.py` (uruchamia się sama w GitHub Actions). Zasady: [BEZPIECZENSTWO.md](BEZPIECZENSTWO.md).
+Anyone may change the rules, but every change goes in through a pull request and must pass `python bezpieczenstwo/kontrola.py` (it runs automatically in GitHub Actions). Rules: [SECURITY.md](SECURITY.md).
 
-## 1. Oceny (najprostsze)
-Uruchom `rag_prawo.py szukaj`, oceń wskazania (`ocen … trafne|nietrafne --wynik skuteczne|nieskuteczne|nieznany`), wyeksportuj (`eksport`) i dodaj plik do katalogu `spolecznosc/` przez pull request. Nazwa pliku: `RRRR-MM_losowy-identyfikator.jsonl`.
+## 1. Ratings (simplest)
+Run `rag/rag_prawo.py szukaj`, rate the findings (`ocen … trafne|nietrafne --wynik skuteczne|nieskuteczne|nieznany`), export them (`eksport`) and add the file to `spolecznosc/` via a pull request. File name: `YYYY-MM_random-id.jsonl`.
 
-## 2. Błędy prawne (errata)
-Znalazłeś przepis użyty źle albo nieistniejący? Dodaj wpis:
+## 2. Legal errors (errata)
+Found a provision used wrongly or one that does not exist? Add an entry:
 ```
-python rag/rag_prawo.py dodaj-blad "wyrażenie regularne" --blad "co jest źle" --poprawka "jak jest dobrze" --zrodlo "akt, artykuł, data sprawdzenia"
+python rag/rag_prawo.py dodaj-blad "regular expression" --blad "what is wrong" --poprawka "what is right" --zrodlo "act, article, date checked"
 ```
-Każdy wpis musi mieć źródło: tekst jednolity z ELI/ISAP albo orzeczenie z sygnaturą.
+Every entry needs a source: a consolidated text from ELI/ISAP or a court ruling with its case number.
 
-## 3. Nowe reguły i detektory
-Reguła = fakt z danych + przepis + kontrargument + co rozstrzyga. Dodaj test w `walidator/test_walidator.py`. Reguła bez testu nie wchodzi.
+## 3. New rules and detectors
+A rule = a fact from the data + a provision + a counter-argument + what would settle it. Add a test in `walidator/test_walidator.py`. No test, no rule.
 
-## 4. Prywatność
-Do repozytorium nie trafiają żadne dane osobowe ani dane spraw: nazwiska, sygnatury, adresy, numery kont, kwoty i daty konkretnych zdarzeń. Dane przykładowe są zmyślone.
+## 4. RAG provisions
+Add a `.jsonl` file to `spolecznosc/rag_kwarantanna/` (format in that folder's README). It enters the base only after validation W1–W5.
+
+## 5. Privacy
+No personal data and no case data goes into the repository: names, case numbers, addresses, account numbers, amounts and dates of real events. Sample data is synthetic.
+
+## Language
+Everything is written in English. Polish appears only as legal terms (definitions), see the glossary in README.

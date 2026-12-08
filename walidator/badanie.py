@@ -28,7 +28,7 @@ except Exception:
     pass
 
 ALFA = 0.05
-P_ANOMALIA = 0.35      # próg odwróconych wag (ALGORYTM.md pkt 2.4)
+P_ANOMALIA = 0.35      # próg odwróconych wag (ALGORITHM.md, 2.4)
 GORA = 0.15            # odsetek najrzadszych sygnałów na górze
 
 

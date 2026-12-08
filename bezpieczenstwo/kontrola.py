@@ -174,32 +174,32 @@ def wyniki_przykladu():
     return hashlib.sha256(tresc.encode()).hexdigest(), tresc
 
 
-ZMIANY = os.path.join(KORZEN, "bezpieczenstwo", "ZMIANY_WYNIKOW.md")
+ZMIANY = os.path.join(KORZEN, "bezpieczenstwo", "RESULTS_CHANGELOG.md")
 
 
 def zapisz_zmiane(stary, nowy_skrot, nowe):
     """jawny dziennik: co zmieniło się w wynikach względem poprzedniego zrzutu"""
     import datetime as dt
     s_old, s_new = stary["wyniki"], nowe
-    L = [f"\n## {dt.date.today().isoformat()} – zrzut {stary['sha256'][:12]} → {nowy_skrot[:12]}", ""]
+    L = [f"\n## {dt.date.today().isoformat()} – snapshot {stary['sha256'][:12]} → {nowy_skrot[:12]}", ""]
     for klucz in ("ustalenia", "pytania"):
         a = {json.dumps(x, ensure_ascii=False) for x in s_old.get(klucz, [])}
         b = {json.dumps(x, ensure_ascii=False) for x in s_new.get(klucz, [])}
         for x in sorted(b - a):
-            L.append(f"- **dodane** ({klucz}): `{x}`")
+            L.append(f"- **added** ({klucz}): `{x}`")
         for x in sorted(a - b):
-            L.append(f"- **usunięte** ({klucz}): `{x}`")
+            L.append(f"- **removed** ({klucz}): `{x}`")
     from collections import Counter
     wa, wb = Counter(s_old.get("watki", [])), Counter(s_new.get("watki", []))
     for k in sorted(set(wa) | set(wb)):
         if wa[k] != wb[k]:
-            L.append(f"- wątek {k}: {wa[k]} → {wb[k]}")
-    L.append("- powód: opisz w commicie (pole „Dlaczego”) – commit bez opisu zostanie odrzucony w przeglądzie")
+            L.append(f"- thread {k}: {wa[k]} → {wb[k]}")
+    L.append("- reason: explain in the commit message (\"Why\") – a commit without it is rejected in review")
     nowy = not os.path.exists(ZMIANY)
     with open(ZMIANY, "a", encoding="utf-8") as f:
         if nowy:
-            f.write("# Zmiany wyników (jawny dziennik)\n\nKażda zmiana kodu, która zmienia wyniki na danych przykładowych, "
-                    "dopisuje tu wpis: co dodano, co usunięto, względem którego zrzutu.\n")
+            f.write("# Results changelog (public log)\n\nEvery code change that alters results on the sample data "
+                    "adds an entry here: what was added, what was removed, against which snapshot.\n")
         f.write("\n".join(L) + "\n")
 
 
