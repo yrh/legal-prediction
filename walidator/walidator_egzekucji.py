@@ -630,6 +630,7 @@ class Walidator:
 # ---------------------------------------------------------------------------
 def raport(w, u, path_zd):
     L = [f"# Walidacja egzekucji – stan na {pl(w.dzis)}", "",
+         "*Jurisdiction: Polish law only (KPC, KC, UKomS, UKK). Not valid for other countries. Not legal advice.*", "",
          f"Dane: `{path_zd}` ({len(w.zd)} zdarzeń). Bufor kosztów: {int(w.koszt_proc*100)}% (szacunek, nie wyliczenie kosztów). "
          "Narzędzie liczy i porównuje daty; ocena prawna należy do sądu. Statusy DO_OCENY wymagają oceny prawnika.", ""]
     ile = defaultdict(int)

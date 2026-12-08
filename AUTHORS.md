@@ -18,4 +18,4 @@ It is my will that:
 
 Notes:
 - In many countries, Poland included, copyright protects works created by humans. The Apache-2.0 licence is therefore granted by the maintainer. Who wrote the code is stated here for transparency.
-- The tool is not legal advice. It shows dependencies between facts and provisions and never issues verdicts.
+- The tool applies only to Polish law (enforcement in Poland) and is not legal advice. It shows dependencies between facts and provisions and never issues verdicts.

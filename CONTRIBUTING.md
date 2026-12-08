@@ -1,5 +1,7 @@
 # Contributing
 
+Scope: **Polish law only.** Rules and provisions must come from Polish statutes (ELI / Dziennik Ustaw) or Polish case law.
+
 Anyone may change the rules, but every change goes in through a pull request and must pass `python bezpieczenstwo/kontrola.py` (it runs automatically in GitHub Actions). Rules: [SECURITY.md](SECURITY.md).
 
 ## 1. Ratings (simplest)
