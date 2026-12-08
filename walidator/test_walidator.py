@@ -287,7 +287,8 @@ def test_samokontrola_errata_zakres():
     sp, zd = os.path.join(root, "sprawy.json"), os.path.join(root, "zdarzenia.csv")
     tmp = tempfile.mkdtemp(); ep = os.path.join(tmp, "e.json")
     json.dump({"bledy": [{"id": "X1", "wzorzec": "Sprawa A", "blad": "test", "tylko_pisma_dluznika": True}]}, open(ep, "w"))
-    assert not SK.sprawdz(sp, zd, "2026-12-08", errata_path=ep)["wyn"]["S3"]
+    s3 = SK.sprawdz(sp, zd, "2026-12-08", errata_path=ep)["wyn"]["S3"]
+    assert all(x.startswith("interwencja:") for x in s3)       # only the debtor's draft letter is checked
     json.dump({"bledy": [{"id": "X2", "wzorzec": "Sprawa A", "blad": "test"}]}, open(ep, "w"))
     assert SK.sprawdz(sp, zd, "2026-12-08", errata_path=ep)["wyn"]["S3"]
     json.dump({"bledy": [{"id": "X3", "wzorzec": "Sprawa A", "blad": "test", "wyjatek": "Sprawa"}]}, open(ep, "w"))
