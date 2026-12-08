@@ -322,3 +322,13 @@ def test_wnioski():
 
 import samokontrola as _SK
 SK_ZAMIAR = _SK.ZAMIAR
+
+
+def test_przydziel_czesc_z():
+    """a shared transfer marked 'część z …' must be re-split by the scenarios like 'połowa z …'"""
+    import scenariusze as S
+    class Z:  # minimal event
+        def __init__(s_, d, sp, k, zr, nr): s_.typ, s_.data, s_.sprawa, s_.kwota, s_.zrodlo, s_.nr = "WPLATA", d, sp, k, zr, nr
+    zd = [Z("2026-05-09", "A", D("534.24"), "przelew (część z 571,42)", 1), Z("2026-05-09", "B", D("37.18"), "przelew (część z 571,42)", 2)]
+    out = S.przydziel(zd, "6")
+    assert len(out) == 1 and out[0].kwota == D("571.42") and out[0].sprawa == "A"

@@ -71,13 +71,15 @@ class SW(W.Walidator):
 
 
 def przydziel(zd, tryb):
-    """Przelewy oznaczone 'połowa z 1000' w parach tego samego dnia: pół na pół albo całość na jedną sprawę."""
+    """Przelewy wspólne (oznaczone 'wspólny', 'połowa z …' albo 'część z …') w parach tego samego dnia: podział z danych albo całość na jedną sprawę."""
     if tryb == "pol":
         return zd
     out = []
     pary = defaultdict(list)
     for z in zd:
-        if z.typ == "WPLATA" and ("wspólny" in z.zrodlo or "połowa" in z.zrodlo):
+        # a shared transfer is any own payment split between cases in the data: "wspólny", "połowa z …", "część z …"
+        # ("część z" was missing until 08.12.2026 – a shared transfer marked that way was never re-split by the scenarios)
+        if z.typ == "WPLATA" and any(m in z.zrodlo for m in ("wspólny", "połowa", "część z")):
             pary[z.data].append(z)
     nazwy = sorted({z.sprawa for z in zd if z.sprawa})
     cel = nazwy[0] if tryb == "6" else nazwy[-1]
