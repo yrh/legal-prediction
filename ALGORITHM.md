@@ -90,6 +90,31 @@ Protection against base poisoning:
 ## 4e. What enriches the RAG base
 Only a query whose result the user **confirms** enriches the RAG base, and only as an anonymised (fact pattern → provision) pair. Nothing else is stored: no case data, no names, no amounts, no dates. Purpose: transparency and anonymisation, nothing more.
 
+## 4f. Shared RAG base – access, modes and threats (design)
+
+**Access.** A Claude subscription cannot gate or host a shared base. The base lives in this repository (or a server the MCP server connects to) and is open to anyone who connects the MCP server. The project is tested only with Claude.
+
+**User chooses the mode:**
+
+| Mode | What it does | Gain | Cost |
+|---|---|---|---|
+| Clean base | official ELI texts and local rules only, no community data | no poisoning risk, reproducible | slower, no shared experience |
+| Full analysis | everything computed locally (scan, scenarios, fallibility); community data only as hints | highest certainty | slowest |
+| Accelerated | precomputed community index and weights, then mandatory re-check of the top results against the clean base | fast | weights may shift the order, never the result |
+| In context | weights only decide ordering and what is shown first; every finding is recomputed | better order for a representative | weights need constant control |
+
+In every mode, **everything is re-checked by weight**: the community base can suggest where to look, it never decides. The final result is always computed locally from the user's data and the official text.
+
+**Threats and safeguards:**
+1. **Re-identification** – a rare pattern (e.g. one office's constant +1.20) can identify a bailiff's office and, through it, a debtor. Safeguard: a pattern enters the shared base only after it appears in at least *k* independent sources (k-threshold). Also protects against defamation claims.
+2. **Poisoning** – fake confirmations from many accounts. Safeguards: new IDs start near zero weight; identical data from many IDs counts as one source; quarantine.
+3. **Selection bias** – mostly dissatisfied people confirm; popular theses get reinforced, rare true anomalies fade. Safeguard: inverted weights (least probable first).
+4. **Confirmation ≠ legal truth** – three levels kept separate: confirmed by the user, confirmed by a document, confirmed by a court ruling.
+5. **Law changes** – every (pattern → provision) pair carries the provision version and is re-checked after any change in ELI.
+6. **Injection through the base** – content from the base reaches the AI model; checks K2/W2 apply also to what the MCP server returns to the model, not only to repository files.
+
+The base only accelerates; it never decides.
+
 ## 5. Distributed computation – design only
 
 - Each user computes locally, on their CPU, optionally on CUDA.

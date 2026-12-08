@@ -26,6 +26,7 @@ The project is open, so the only limits are those that can be justified. This do
 | Community calibration | Designed and partly coded (export/import of ratings). No data yet. Votes do not decide what the law says – statutes and courts do. Votes will be skewed, because mostly people unhappy with their enforcement will upload data. |
 | Statistics | Student's t-test with 3–6 observations has little power. The strongest evidence is arithmetic (amounts constant to the cent), not p-values. |
 | Asymmetry (sign test) | Counts distinct freeze states only, because one freeze persisting across snapshots is not an independent observation. With 4 states per case the test cannot be significant on its own (minimum two-sided p = 0.125); only several cases together can reach p < 0.05. Shows a systematic cause, never intent. |
+| Shared RAG base | Access, four modes and threats are designed (ALGORITHM.md 4f). Not built. A Claude subscription cannot gate access; the base is open to anyone who connects the MCP server. |
 | Self-learning, brainstorming | Design only (ALGORITHM.md). No code. |
 | Signed signals, participant IDs, aggregation | Design only. No code. |
 | Provision verification | The corpus in the repository holds **test excerpts**. Full texts are fetched by `rag_prawo.py ingest` from the Polish Parliament API. Results read from the API may need checking against the Journal of Laws (*Dziennik Ustaw*). |

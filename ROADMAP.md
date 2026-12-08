@@ -36,6 +36,13 @@ Legend: ✅ done (in code, tested) · 🟡 partly done · ⬜ design only / not 
 ## Phase 3a – Integration
 - ✅ Local MCP server (stdio): scan, investigate, fallibility, lawyer_report, intervention_draft, anonymize
 
+## Phase 3b – Shared base (design, not built)
+- ⬜ Modes: clean base / full analysis / accelerated / in context – everything re-checked by weight
+- ⬜ k-threshold for patterns entering the shared base (anti re-identification)
+- ⬜ Three confirmation levels: user / document / court ruling
+- ⬜ Provision version on every pair, re-check after ELI changes
+- ⬜ K2/W2 checks on MCP output returned to the model
+
 ## Phase 4 – Native application
 - 🟡 C++20 core (CMake): calendar ported (Art. 111 § 1, Art. 115 KC), 1:1 test against Python on 5,844 days; built in CI on Linux and Windows (MSVC). Rules engine not ported yet
 - ⬜ Windows: MSI installer · Linux: sources + .deb/.rpm (no WSL, no snap)
