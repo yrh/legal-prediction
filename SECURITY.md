@@ -24,7 +24,8 @@ K5 exists so that no change can silently shift the results. If a change alters r
    - W4 no contradiction with the base,
    - W5 no drop in accuracy on control questions.
 
-   Result: ACCEPTED, REJECTED or PENDING (when the source cannot be reached; nothing gets in). A review by Claude in the PR is an addition and never replaces validation.
+   Result: ACCEPTED, REJECTED or PENDING (when the source cannot be reached; nothing gets in).
+   Status: W1, W2, W4, W5 are tested; W3 (comparison with the ELI text) runs in CI only when a contribution exists – no contribution has been submitted yet, so W3 has not yet run on real data. A review by Claude in the PR is an addition and never replaces validation.
 
 5. **Contributions to the shared pool** (signals, RAG fragments) will pass additional gates from [ALGORITHM.md](ALGORITHM.md), section 4: quarantine, comparison with the official text, control questions, source reputation. Signals are not implemented yet.
 

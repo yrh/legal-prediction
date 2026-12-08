@@ -8,7 +8,7 @@ Status: design, 2026-12-08. Parts already implemented are marked in [ROADMAP.md]
    - **FACT**: something that follows directly from data and arithmetic, with evidence (a data row or a document). Example: seizure on 15 April, instalment due by 15 April.
    - **THESIS**: a legal conclusion linking a fact to a provision. Example: seizure before the instalment was due, Art. 111 § 1 KC. A thesis carries the provision, its verification status and a counter-provision if one exists (e.g. Art. 1083 § 4 KPC).
    The tool never issues a verdict. It shows "I see a dependency" and attaches the provision.
-2. **Provision first.** A thesis is built only on a provision whose text was fetched from an official source (Polish Parliament API ELI, Journal of Laws) and checked for amendments as of the date of the event.
+2. **Provision first.** A thesis is built only on a provision whose text was checked against the official source (Polish Parliament API ELI, Journal of Laws) or a published consolidated text, and for amendments as of the date of the event. Provisions not yet checked are marked "to verify". (Today the check is done by hand when a provision is added; automatic re-checking against ELI is part of the daily cycle, which is design only.)
 3. **User data never leaves the user's computer.** Only data after `anonimizuj` and anonymous signals (rule, provision, rating, outcome, month) go out.
 4. **Scope grows in stages.** The tool moves to the next area only after the current one is exhausted (section 6):
    bailiff enforcement → civil law → criminal law → dependencies between areas.

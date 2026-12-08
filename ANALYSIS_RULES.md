@@ -4,7 +4,7 @@
 
 1. **Fact ≠ thesis.** A FACT comes from data and arithmetic, with evidence. A THESIS links a fact to a provision, always with its counter-provision. No verdicts.
 2. **No claims of intent.** Numbers show patterns (e.g. one-directional asymmetry), never motives.
-3. **Provision first.** Only provisions checked against the official text (ELI). Unverified ones are marked "to verify".
+3. **Provision first.** Provisions are checked against the official text (ELI) or a published consolidated text. Anything not yet checked is marked "to verify".
 4. **Status, not judgment.** CONFIRMED IN DATA / PROBABLE / OPEN – about the data, not about guilt.
 5. **We are fallible.** Every finding is tested against removal of any single input row and every assumption variant; recorded errors are propagated.
 6. **Boundaries first.** Deadlines are checked the day before, on the day and the day after (Art. 111 § 1, Art. 115 KC); amounts against the margin the other side would need.

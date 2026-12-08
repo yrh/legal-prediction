@@ -33,23 +33,23 @@ try:
 except Exception:
     pass
 
-# provisions per anomaly type; "ok" = checked against the official text (ELI) in this project, "check" = verify before use
+# provisions per anomaly type; "ok" = text checked in this project (ELI or a published consolidated text), "check" = verify before use
 PRZEPISY = {
     "R4": {"enf": [("art. 111 § 1 KC", "ok"), ("art. 115 KC", "ok"), ("art. 799 § 1 KPC", "ok"), ("art. 1083 § 4 KPC (counter-provision)", "ok")],
-           "civ": [("art. 36 UKomS – bailiff's liability for damage", "ok"), ("art. 415 KC – tort", "check")],
-           "crim": [("art. 231 § 1 KK – public official exceeding powers / failing duties (bailiff = public official, art. 115 § 13 KK)", "check")]},
+           "civ": [("art. 36 UKomS – bailiff's liability for damage", "ok"), ("art. 415 KC – tort (fault-based liability)", "ok")],
+           "crim": [("art. 231 § 1 KK – public official exceeding powers / failing duties (bailiff = public official, art. 115 § 13 pkt 3 KK)", "ok")]},
     "R2": {"enf": [("art. 889 § 1 KPC – seizure up to the amount due with costs", "ok"), ("art. 799 § 1 KPC", "ok"), ("art. 1083 § 4 KPC (counter-provision)", "ok")],
-           "civ": [("art. 36 UKomS", "ok"), ("art. 405 KC – unjust enrichment (of the party that received the money)", "check")],
-           "crim": [("art. 231 § 1 KK", "check")]},
+           "civ": [("art. 36 UKomS", "ok"), ("art. 405 KC – unjust enrichment (of the party that received the money)", "ok")],
+           "crim": [("art. 231 § 1 KK", "ok")]},
     "R3": {"enf": [("enforcement title – instalment due date", "ok"), ("art. 799 § 1 KPC", "ok")],
-           "civ": [("art. 36 UKomS", "ok"), ("art. 405 KC", "check")],
-           "crim": [("art. 231 § 1 KK", "check")]},
+           "civ": [("art. 36 UKomS", "ok"), ("art. 405 KC", "ok")],
+           "crim": [("art. 231 § 1 KK", "ok")]},
     "R8": {"enf": [("art. 457 KC – payment before the due date", "ok"), ("art. 799 § 1 KPC", "ok")],
-           "civ": [("art. 405 KC", "check")], "crim": []},
+           "civ": [("art. 405 KC", "ok")], "crim": []},
     "R5": {"enf": [("art. 763 § 1 KPC – notice of every enforcement act", "ok"), ("art. 889 § 1 pkt 2 KPC", "ok"), ("art. 767 § 4 KPC – complaint deadline runs from notice", "ok")],
            "civ": [("art. 36 UKomS", "ok")], "crim": []},
     "R7": {"enf": [("art. 222 UKomS – disciplinary liability", "ok")],
-           "civ": [("art. 36 UKomS", "ok")], "crim": [("art. 231 § 1 KK (only if the elements are present – not shown by numbers)", "check")]},
+           "civ": [("art. 36 UKomS", "ok")], "crim": [("art. 231 § 1 KK (only if the elements are present – not shown by numbers)", "ok")]},
     "R1": {"enf": [("art. 31 ust. 1–2 UKomS – forwarding maintenance without delay", "ok")],
            "civ": [("art. 36 UKomS", "ok")], "crim": []},
 }

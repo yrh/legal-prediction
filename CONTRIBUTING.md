@@ -27,4 +27,4 @@ Add a `.jsonl` file to `spolecznosc/rag_kwarantanna/` (format in that folder's R
 No personal data and no case data goes into the repository: names, case numbers, addresses, account numbers, amounts and dates of real events. Sample data is synthetic.
 
 ## Language
-Everything is written in English. Polish appears only as legal terms (definitions), see the glossary in README.
+Documentation is written in English; Polish appears only as legal terms (definitions), see the glossary in README. Code identifiers and some program output are still Polish – translation is in progress.
