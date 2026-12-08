@@ -167,6 +167,20 @@ def test_uwaga():
     assert url is None and p
 
 
+def test_baza_hipotez():
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "bezpieczenstwo"))
+    import baza_hipotez as H
+    pot = [{"id": f"id{i}", "poziom": "document"} for i in range(100)]
+    h = {"id": "H1", "potwierdzenia": pot + [{"id": "id1", "poziom": "user"}] * 50}   # duplicates of one ID count once
+    n, sila, ok, prom, why = H.ocen(h, set())
+    assert n == 100 and sila == 300 and ok and not prom            # qualifies, but IDs not signed -> not promoted
+    n, sila, ok, prom, why = H.ocen(h, {"id1"})                   # one blocked ID -> below 100
+    assert n == 99 and not ok
+    assert H.ocen({"id": "H2", "autor": True, "potwierdzenia": []}, set())[3]        # maintainer path
+    r = H.ocen({"id": "H3", "potwierdzenia": [{"id": "a", "poziom": "ruling"}]}, set())
+    assert r[1] == 3                                               # ruling without case number counts as document
+
+
 def test_r4_r6():
     u = run([("2026-01-12", "ZAJECIE", "S", "", "bank", "", ""),          # koniec terminu (art. 115 KC) -> brak zaległości
              ("2026-01-13", "ZAJECIE", "S", "", "bank A", "", ""),

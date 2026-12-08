@@ -1,0 +1,2 @@
+# Blocked participant IDs (one per line). Confirmations from these IDs are ignored everywhere.
+# An ID is added after a poisoning attempt is found; every block is logged in the commit message.

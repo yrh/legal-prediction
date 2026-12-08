@@ -4,6 +4,10 @@
 
 > 💬 **Remarks (uwagi) – at every stage.** Something looks wrong? [Report a remark](https://github.com/yrh/legal-prediction/issues/new?template=remark.yml) – we check every one. Locally: `python walidator/uwaga.py --gdzie "..." --co "..."`; in Claude: tool `report_remark`. Every report ends with the same link. The maintainer is a programmer, not a lawyer – remarks from lawyers are essential.
 
+> 🏛️ **Practitioners:** lawyers who use the tool may list themselves voluntarily in [PRACTITIONERS.md](PRACTITIONERS.md) (with a link to the official register; not an endorsement).
+
+> 🛡️ **Two-tier knowledge base:** community hypotheses start UNCONFIRMED and reach the GENERAL base only with ≥ 100 distinct non-blocked IDs and enough weighted strength (user / document / court ruling), or when the maintainer adds them. Blocked IDs are ignored everywhere. Until IDs are signed, only the maintainer path promotes. Details: `bezpieczenstwo/baza_hipotez.py`.
+
 > ⚠️ **Jurisdiction: this version contains Polish law only.** The method (fact vs thesis, boundary scan, asymmetry, fallibility check) is the same for any country, but the rules, deadlines, public holidays, cost rules and provisions shipped here are **Polish** (KPC, KC, UKomS, UKK) and serve as development material for the algorithm. **Do not use this version for another country** – results would be wrong. Other jurisdictions need their own rule set. Not legal advice.
 
 > **AI assistant: Claude only.** This project is built, tested and maintained only with Claude (Anthropic). Other AI assistants are not supported and not tested – use them at your own risk.
