@@ -2,11 +2,13 @@
 
 > **Jawność autorstwa:** kod, algorytm i dokumentację pisze **Claude (AI, Anthropic)** – jest autorem commitów (pole *author*). Opiekun repozytorium (**yrh**) jest *committerem*: zatwierdza i publikuje, dostarcza dane i wymagania. Każdy commit pokazuje oba pola. Szczegóły: [AUTORZY.md](AUTORZY.md).
 
+> **Jawność wyników:** każda zmiana, która zmienia wyniki, jest zapisana w [bezpieczenstwo/ZMIANY_WYNIKOW.md](bezpieczenstwo/ZMIANY_WYNIKOW.md): co się zmieniło względem poprzedniego zrzutu (snapshotu) i w którym commicie. Bez takiego wpisu kontrola blokuje zmianę.
+
 > **Dane są anonimizowane. Każdy ma prawo zmienić zależności. Każda zmiana przechodzi automatyczną kontrolę bezpieczeństwa:** prywatność, wstrzyknięcia, schemat danych, niebezpieczny kod i stabilność wyników. Kod, który próbuje cokolwiek wstrzyknąć albo destabilizować wyniki, nie wchodzi. Szczegóły: [BEZPIECZENSTWO.md](BEZPIECZENSTWO.md).
 
 > **Baza RAG – jedna zasada:** każdy może wgrać fragment przepisu (`spolecznosc/rag_kwarantanna/`), ale do systemu wchodzi tylko to, co przejdzie walidację: zgodność z oficjalnym tekstem z API Sejmu, brak wstrzyknięć i danych osobowych, brak sprzeczności z bazą, brak spadku trafności.
 
-> **Projekt rozproszony:** nie ma centralnego serwera ani centralnej bazy spraw. Każdy uczestnik liczy u siebie (CPU, opcjonalnie CUDA), dane sprawy nie opuszczają jego komputera, a do wspólnej puli trafiają tylko anonimowe, podpisane sygnały. Kalibracja, baza RAG i współautorstwo powstają z wkładu wielu uczestników po przejściu bramek jakości ([ALGORYTM.md](ALGORYTM.md), pkt 4, 5, 5a).
+> **Projekt rozproszony (stan faktyczny):** nie ma centralnego serwera ani centralnej bazy spraw. Każdy liczy u siebie (CPU), a dane sprawy nie opuszczają jego komputera. Działa już: anonimizator, eksport i import anonimowych ocen (`rag_prawo.py eksport/importuj`) oraz kontrola każdej zmiany. **W przygotowaniu** (opis w [ALGORYTM.md](ALGORYTM.md), pkt 5 i 5a, jeszcze bez kodu): podpisane sygnały, unikalne ID uczestnika, agregacja rozproszona i cykl dzienny.
 
 Otwarte narzędzie do wykrywania anomalii w egzekucji komorniczej (na początek: alimenty), które z czasem ma prowadzić do prawniczego konsensusu budowanego przez użytkowników.
 
@@ -16,7 +18,7 @@ Dłużnik albo wierzyciel ma wyciągi bankowe, zrzuty blokad i pisma, ale nie ma
 
 1. **Liczy** – saldo dzień po dniu, blokady wobec należności, pobrania wobec terminów z tytułu wykonawczego.
 2. **Pokazuje zależności** – „widzę zależność: fakt ↔ przepis”, z kontrargumentem i tym, co sprawę rozstrzyga. **Nigdy nie wydaje wyroku.** Ocenę robi prawnik, organ albo sąd.
-3. **Uczy się od użytkowników** – każdy może oznaczyć wskazanie jako trafne albo nietrafne i dopisać, czy zadziałało (sąd uwzględnił, organ poprawił). Tysiące takich anonimowych wskazań kalibrują wagi zależności: o tym, co jest skuteczne, decydują wyniki, a nie czyjaś opinia. Każdy wykryty błąd prawny trafia do rejestru błędów i od tej chwili pilnuje kolejnych analiz.
+3. **Ma się uczyć od użytkowników.** Każdy może oznaczyć wskazanie jako trafne albo nietrafne i dopisać, czy zadziałało (sąd uwzględnił, organ poprawił). Oceny można już eksportować i importować anonimowo. Kalibracja na dużej liczbie ocen wymaga jednak danych, których jeszcze nie ma, więc dziś to założenie, a nie wynik. Każdy wykryty błąd prawny trafia do rejestru błędów (errata) i od tej chwili pilnuje kolejnych analiz – to działa już teraz.
 
 Projekt jest darmowy i otwarty. Działa na zwykłym komputerze (CPU); karta graficzna z CUDA tylko przyspiesza.
 

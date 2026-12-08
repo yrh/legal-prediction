@@ -174,6 +174,35 @@ def wyniki_przykladu():
     return hashlib.sha256(tresc.encode()).hexdigest(), tresc
 
 
+ZMIANY = os.path.join(KORZEN, "bezpieczenstwo", "ZMIANY_WYNIKOW.md")
+
+
+def zapisz_zmiane(stary, nowy_skrot, nowe):
+    """jawny dziennik: co zmieniło się w wynikach względem poprzedniego zrzutu"""
+    import datetime as dt
+    s_old, s_new = stary["wyniki"], nowe
+    L = [f"\n## {dt.date.today().isoformat()} – zrzut {stary['sha256'][:12]} → {nowy_skrot[:12]}", ""]
+    for klucz in ("ustalenia", "pytania"):
+        a = {json.dumps(x, ensure_ascii=False) for x in s_old.get(klucz, [])}
+        b = {json.dumps(x, ensure_ascii=False) for x in s_new.get(klucz, [])}
+        for x in sorted(b - a):
+            L.append(f"- **dodane** ({klucz}): `{x}`")
+        for x in sorted(a - b):
+            L.append(f"- **usunięte** ({klucz}): `{x}`")
+    from collections import Counter
+    wa, wb = Counter(s_old.get("watki", [])), Counter(s_new.get("watki", []))
+    for k in sorted(set(wa) | set(wb)):
+        if wa[k] != wb[k]:
+            L.append(f"- wątek {k}: {wa[k]} → {wb[k]}")
+    L.append("- powód: opisz w commicie (pole „Dlaczego”) – commit bez opisu zostanie odrzucony w przeglądzie")
+    nowy = not os.path.exists(ZMIANY)
+    with open(ZMIANY, "a", encoding="utf-8") as f:
+        if nowy:
+            f.write("# Zmiany wyników (jawny dziennik)\n\nKażda zmiana kodu, która zmienia wyniki na danych przykładowych, "
+                    "dopisuje tu wpis: co dodano, co usunięto, względem którego zrzutu.\n")
+        f.write("\n".join(L) + "\n")
+
+
 def k5(aktualizuj=False):
     r = subprocess.run([sys.executable, "test_walidator.py"], cwd=os.path.join(KORZEN, "walidator"),
                        capture_output=True, text=True)
@@ -182,6 +211,9 @@ def k5(aktualizuj=False):
         return
     skrot, tresc = wyniki_przykladu()
     if aktualizuj or not os.path.exists(WZORZEC):
+        stary = json.load(open(WZORZEC, encoding="utf-8")) if os.path.exists(WZORZEC) else None
+        if stary and stary["sha256"] != skrot:
+            zapisz_zmiane(stary, skrot, json.loads(tresc))
         json.dump({"sha256": skrot, "wyniki": json.loads(tresc)}, open(WZORZEC, "w", encoding="utf-8"),
                   ensure_ascii=False, indent=1)
         print(f"wzorzec wyników zapisany ({skrot[:12]})")
