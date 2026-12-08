@@ -68,7 +68,7 @@ def projekt(w, b):
               "stan blokad po tej dacie nie uległ zmianie.", ""]
     L += ["## Podstawa prawna", ""] + [f"- {p}" for p in PODSTAWY] + [
         "", "## Załączniki", "", "- wyciągi bankowe (wpłaty i pobrania)", "- zrzuty stanu blokad", "- korespondencja z kancelarią", "",
-        "*(podpis dłużnika)*"]
+        "*(podpis dłużnika)*", "", "---", "*Uwaga do narzędzia (zgłoś – sprawdzimy): https://github.com/yrh/legal-prediction/issues/new?template=remark.yml*"]
     return "\n".join(L)
 
 

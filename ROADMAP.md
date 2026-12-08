@@ -34,6 +34,7 @@ Legend: ✅ done (in code, tested) · 🟡 partly done · ⬜ design only / not 
 - ⬜ Daily cycle: law updates, re-scan, hypotheses, predictions checked by later data
 
 ## Phase 3a – Integration
+- ✅ Remark module (uwagi): issue form, `uwaga.py`, MCP `report_remark`, link at the end of every report
 - ✅ Local MCP server (stdio): scan, investigate, fallibility, lawyer_report, intervention_draft, anonymize
 
 ## Phase 3b – Shared base (design, not built)

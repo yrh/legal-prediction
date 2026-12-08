@@ -14,6 +14,7 @@ Tools:
   lawyer_report       – first-pass report for a legal representative (en|pl)
   intervention_draft  – draft request to limit the freeze (Polish), never sent
   anonymize           – anonymised copy of your data for sharing
+  report_remark       – prepare a remark (uwaga) for the maintainer – link only, nothing sent
 
 Run:  python mcp/server.py      (Claude Desktop config: see README, section "MCP")
 """
@@ -28,6 +29,7 @@ import omylnosc as O  # noqa: E402
 import raport_pelnomocnik as R  # noqa: E402
 import interwencja as I  # noqa: E402
 import anonimizuj as A  # noqa: E402
+import uwaga as U  # noqa: E402
 
 try:  # MCP Python SDK 2.x
     from mcp.server.mcpserver import MCPServer as _Server
@@ -37,7 +39,7 @@ except ImportError:  # 1.x
 srv = _Server("legal-prediction", instructions=(
     "Audit of Polish bailiff enforcement (Polish law only). Facts vs theses, no verdicts, no claims of intent. "
     "Paths point to the user's local files: sprawy.json (cases), zdarzenia.csv (events), optional dokumenty.csv. "
-    "Never present civil or criminal provisions as findings – they are pointers for a lawyer. Always tell the user this is only an aid for parties and lawyers, not legal advice, and that findings must be checked with a lawyer."))
+    "Never present civil or criminal provisions as findings – they are pointers for a lawyer. Always tell the user this is only an aid for parties and lawyers, not legal advice, and that findings must be checked with a lawyer. Whenever the user disagrees with a result or spots an error, offer report_remark."))
 
 
 def _plik(p):
@@ -111,6 +113,16 @@ def anonymize(sprawy: str, zdarzenia: str, wyjscie: str, dokumenty: str = "") ->
     with contextlib.redirect_stdout(out):
         A.main(argv)
     return out.getvalue() or f"written to {wyjscie}"
+
+
+@srv.tool()
+def report_remark(gdzie: str, co: str, rodzaj: str = "other", zrodlo: str = "") -> str:
+    """Prepare a remark (uwaga) for the maintainer: checks it for personal data and returns a prefilled GitHub issue link.
+    Nothing is sent automatically – the user opens the link. rodzaj: legal|calc|data|bug|rule|wording|other."""
+    url, problemy = U.link(gdzie, co, rodzaj, zrodlo)
+    if problemy:
+        return "Remark not prepared – it contains: " + ", ".join(sorted(set(problemy))) + ". Remove it and try again."
+    return "Open this link to submit the remark (nothing is sent automatically): " + url
 
 
 if __name__ == "__main__":

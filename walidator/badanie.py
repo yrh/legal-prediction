@@ -356,6 +356,7 @@ def raport(b):
         if x["rozstrzygnie"]:
             L.append(f"\n*Rozstrzygnie:* {x['rozstrzygnie']}")
         L.append("")
+    L += ["", "---", "*Report a remark (uwaga) – we check every one: https://github.com/yrh/legal-prediction/issues/new?template=remark.yml*"]
     return "\n".join(L)
 
 

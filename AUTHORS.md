@@ -2,7 +2,7 @@
 
 **The code, the algorithm and the documentation were written by Claude**, an AI model by Anthropic (Claude Opus 5.5).
 
-**The repository maintainer** provides the data stream (an anonymised case from a real enforcement), sets the requirements and verifies the results. The maintainer is not the author of the code.
+**The repository maintainer** is a programmer, not a lawyer. He provides the data stream (an anonymised case from a real enforcement), sets the requirements and verifies the results. The maintainer is not the author of the code.
 
 **Co-authors** are everyone who connects the tool and contributes data, verification or calibration that passes the quality gates. Contributions can come from an account or anonymously, under a unique ID (rules: ALGORITHM.md, section 5a). The list is in [CONTRIBUTORS.md](CONTRIBUTORS.md).
 

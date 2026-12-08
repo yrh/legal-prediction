@@ -158,6 +158,15 @@ def test_mcp_server():
     assert {"scan", "investigate", "fallibility", "lawyer_report", "intervention_draft", "anonymize"} <= set(names)
 
 
+def test_uwaga():
+    import uwaga as U
+    url, p = U.link("lawyer_report R4", "deadline should move to Monday", "calc", "art. 115 KC")
+    assert url and "issues/new" in url and not p
+    fake = "12 " + " ".join(["3456"] * 6)                       # built at runtime so the repo scan stays clean
+    url, p = U.link("x", "my account " + fake, "data")
+    assert url is None and p
+
+
 def test_r4_r6():
     u = run([("2026-01-12", "ZAJECIE", "S", "", "bank", "", ""),          # koniec terminu (art. 115 KC) -> brak zaległości
              ("2026-01-13", "ZAJECIE", "S", "", "bank A", "", ""),

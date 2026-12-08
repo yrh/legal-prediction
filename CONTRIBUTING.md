@@ -4,7 +4,10 @@ Scope: **Polish law only.** Rules and provisions must come from Polish statutes 
 
 Anyone may change the rules, but every change goes in through a pull request and must pass `python bezpieczenstwo/kontrola.py` (it runs automatically in GitHub Actions). Rules: [SECURITY.md](SECURITY.md).
 
-## 1. Ratings (simplest)
+## 0. Remarks (uwagi) – the simplest contribution
+Use the issue form [Remark](https://github.com/yrh/legal-prediction/issues/new?template=remark.yml), `python walidator/uwaga.py`, or the MCP tool `report_remark`. Every remark is checked; an accepted remark becomes an erratum, a test or an entry in ASSUMPTIONS.md.
+
+## 1. Ratings
 Run `rag/rag_prawo.py szukaj`, rate the findings (`ocen … trafne|nietrafne --wynik skuteczne|nieskuteczne|nieznany`), export them (`eksport`) and add the file to `spolecznosc/` via a pull request. File name: `YYYY-MM_random-id.jsonl`.
 
 ## 2. Legal errors (errata)

@@ -140,6 +140,7 @@ def zbuduj(cfg, naglowek, wiersze, dzis, lang="en"):
            ["wniosek egzekucyjny i tytuł (raty sprzed pierwszej egzekwowanej?)", "karta rozliczeniowa (koszty, księgowanie wpłat)",
             "wyciąg wierzyciela (daty przekazań)", "akta: dowody wysyłki zawiadomień", "zrzuty blokad po ostatnim w danych"]
     L += [f"- {x}" for x in brak] + ["", f"*{t['cross']}*"]
+    L += ["", "---", "*Report a remark (uwaga) – we check every one: https://github.com/yrh/legal-prediction/issues/new?template=remark.yml*"]
     return "\n".join(L)
 
 

@@ -151,6 +151,7 @@ def raport(baza_u, baza_p, zw, pw, zz, pz, wplyw=None):
         L += ["", "## Recorded analysis errors – propagated", ""] + wplyw
     L += ["", "Rule: before using a ROW-DEPENDENT finding, check the listed rows against the documents. "
           "Before using an ASSUMPTION finding, state the assumption."]
+    L += ["", "---", "*Report a remark (uwaga) – we check every one: https://github.com/yrh/legal-prediction/issues/new?template=remark.yml*"]
     return "\n".join(L)
 
 

@@ -680,6 +680,7 @@ def raport(w, u, path_zd):
         for x in lst:
             L.append(f"| {x['status']} | {x['data']} | {x['sprawa']} | {x['fakt']} | {x['skutek']} | {x['brakuje']} |")
         L.append("")
+    L += ["", "---", "*Report a remark (uwaga) – we check every one: https://github.com/yrh/legal-prediction/issues/new?template=remark.yml*"]
     return "\n".join(L)
 
 
