@@ -314,7 +314,7 @@ class Badanie:
 def raport(b):
     w = b.wyniki
     L = ["# Badanie anomalii – tryb „dąż do wyniku”", "",
-         "*Jurisdiction: Polish law only. Not valid for other countries. Not legal advice.*", "",
+         "*Only an aid for parties and lawyers – not legal advice; check every finding with a lawyer. Jurisdiction: Polish law only.*", "",
          f"Rund: {b.rundy} (stop, gdy stan się nie zmienia). Próg anomalii P ≤ {P_ANOMALIA}; na górze {int(GORA*100)}% najrzadszych.", ""]
     if b.zgodnosc_octave:
         ok = all(z[2] for z in b.zgodnosc_octave)

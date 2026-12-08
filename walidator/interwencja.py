@@ -41,7 +41,7 @@ def projekt(w, b):
     sprawy = sorted({x["sprawa"] for x in g} | {x["sprawa"] for x in r4} | {x["sprawa"] for x in r3})
     L = [f"# PROJEKT – wniosek o ograniczenie zajęcia do kwoty należnej ({', '.join(sprawy)})", "",
          "*Projekt wygenerowany automatycznie z wzorców granicznych. Do sprawdzenia i podpisania przez dłużnika. "
-         "Nie zawiera twierdzeń o zamiarze – wyłącznie fakty z dokumentów i przepisy.*", "",
+         "Nie zawiera twierdzeń o zamiarze – wyłącznie fakty z dokumentów i przepisy. Narzędzie pomocnicze, nie porada prawna – przed użyciem skonsultować z prawnikiem.*", "",
          "**Do:** Komornik Sądowy (adres kancelarii – wpisać aktualny)  ", f"**Sygn. akt:** {', '.join(sprawy)}  ",
          "**Dłużnik:** (imię, nazwisko, adres)  ", f"**Data:** ……………… ", "",
          "## Wnioski", "",

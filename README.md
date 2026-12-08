@@ -1,5 +1,7 @@
 # legal-prediction – bailiff enforcement audit (Poland only)
 
+> ⚖️ **Only an aid for parties and lawyers – not legal advice.** The tool does not replace a lawyer and creates no client relationship. Every finding and provision must be checked by the user or a qualified lawyer before use. No liability for decisions based on its output. Full text: [DISCLAIMER.md](DISCLAIMER.md).
+
 > ⚠️ **Jurisdiction: this version contains Polish law only.** The method (fact vs thesis, boundary scan, asymmetry, fallibility check) is the same for any country, but the rules, deadlines, public holidays, cost rules and provisions shipped here are **Polish** (KPC, KC, UKomS, UKK) and serve as development material for the algorithm. **Do not use this version for another country** – results would be wrong. Other jurisdictions need their own rule set. Not legal advice.
 
 > **AI assistant: Claude only.** This project is built, tested and maintained only with Claude (Anthropic). Other AI assistants are not supported and not tested – use them at your own risk.

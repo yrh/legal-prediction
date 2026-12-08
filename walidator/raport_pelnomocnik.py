@@ -63,13 +63,13 @@ NAZWY = {
            "R1": "Przekazanie wierzycielowi – terminy"},
 }
 T = {
-    "en": dict(title="First-pass report for the legal representative", juris="Jurisdiction: this version contains Polish law only. Not legal advice – check every provision by hand.",
+    "en": dict(title="First-pass report for the legal representative", juris="Only an aid for parties and lawyers – not legal advice, does not replace a lawyer. Jurisdiction: Polish law only. Check every provision by hand.",
                legend="Status: CONFIRMED IN DATA = survives removal of any single input row and every assumption variant · PROBABLE = depends on a listed row or assumption · OPEN = needs a missing document.",
                look="Look at first", n="#", what="What", status="Status", where="Where", count="Count", prov="Provisions",
                enf="Enforcement", civ="Civil (pointer)", crim="Criminal (pointer)", depends="Depends on", missing="Documents that would settle the OPEN points",
                cross="Civil and criminal provisions are pointers to examine, not findings: they need damage, fault or intent, which numbers alone cannot establish.",
                conf="CONFIRMED IN DATA", prob="PROBABLE", open="OPEN", check="(to verify)", asym="Asymmetry", bound="Boundary patterns"),
-    "pl": dict(title="Raport wstępny dla pełnomocnika", juris="Jurysdykcja: ta wersja zawiera tylko prawo polskie. To nie jest porada prawna – każdy przepis sprawdzić ręcznie.",
+    "pl": dict(title="Raport wstępny dla pełnomocnika", juris="Narzędzie wyłącznie pomocnicze dla stron i prawników – nie jest poradą prawną i nie zastępuje prawnika. Jurysdykcja: tylko prawo polskie. Każdy przepis sprawdzić ręcznie.",
                legend="Status: POTWIERDZONE W DANYCH = odporne na usunięcie dowolnego wiersza i każdy wariant założeń · PRAWDOPODOBNE = zależy od wskazanego wiersza lub założenia · OTWARTE = brak dokumentu.",
                look="Na co zwrócić uwagę najpierw", n="#", what="Co", status="Status", where="Gdzie", count="Liczba", prov="Przepisy",
                enf="Egzekucja", civ="Cywilne (wskazówka)", crim="Karne (wskazówka)", depends="Zależy od", missing="Dokumenty, które rozstrzygną punkty OTWARTE",
