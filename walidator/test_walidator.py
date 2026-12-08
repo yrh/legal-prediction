@@ -181,6 +181,22 @@ def test_baza_hipotez():
     assert r[1] == 3                                               # ruling without case number counts as document
 
 
+def test_porownaj_bazy():
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    sys.path.insert(0, os.path.join(root, "bezpieczenstwo"))
+    import baza_hipotez as H, porownaj_bazy as P
+    tmp = tempfile.mkdtemp(); hp = os.path.join(tmp, "h.jsonl")
+    open(hp, "w", encoding="utf-8").write(json.dumps({"id": "H9", "wzorzec": "zajęcie rachunku bankowego dłużnika", "przepis": "KPC:889"}) + "\n"
+                                         + json.dumps({"id": "H8", "wzorzec": "zajęcie rachunku bankowego dłużnika", "przepis": "XYZ:1"}) + "\n")
+    old = H.HIPOTEZY; H.HIPOTEZY = hp
+    try:
+        w, na, nu = P.porownaj(["zajęcie rachunku bankowego dłużnika i zawiadomienie"], k=5)
+    finally:
+        H.HIPOTEZY = old
+    assert nu == 2 and na > 0
+    assert "XYZ:1" in w[0]["tylko_u"]                       # unverified-only suggestion kept separate
+
+
 def test_r4_r6():
     u = run([("2026-01-12", "ZAJECIE", "S", "", "bank", "", ""),          # koniec terminu (art. 115 KC) -> brak zaległości
              ("2026-01-13", "ZAJECIE", "S", "", "bank A", "", ""),

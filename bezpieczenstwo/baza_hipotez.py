@@ -40,7 +40,8 @@ except Exception:
     pass
 
 
-def zablokowane(path=BLOKADA):
+def zablokowane(path=None):
+    path = path or BLOKADA
     if not os.path.exists(path):
         return set()
     return {l.strip() for l in open(path, encoding="utf-8") if l.strip() and not l.startswith("#")}
@@ -68,7 +69,8 @@ def ocen(h, blok, reputacja=None):
     return n, sila, spolecznosc, False, f"{n}/{PROG_ID} distinct IDs, strength {sila}/{PROG_SILA}"
 
 
-def wczytaj(path=HIPOTEZY):
+def wczytaj(path=None):
+    path = path or HIPOTEZY
     if not os.path.exists(path):
         return []
     return [json.loads(l) for l in open(path, encoding="utf-8") if l.strip()]

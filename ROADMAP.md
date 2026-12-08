@@ -40,6 +40,7 @@ Legend: ✅ done (in code, tested) · 🟡 partly done · ⬜ design only / not 
 ## Phase 3b – Shared base (design, not built)
 - ⬜ Modes: clean base / full analysis / accelerated / in context – everything re-checked by weight
 - ✅ Two-tier base: UNCONFIRMED → GENERAL only with ≥ 100 distinct non-blocked IDs + weighted strength, or by the maintainer; ID blocklist (community path inactive until IDs are signed)
+- ✅ Approved vs unapproved base comparison: same query, differences separated (BOTH / APPROVED ONLY / UNAPPROVED ONLY – unverified)
 - ✅ Voluntary practitioner list (PRACTITIONERS.md) with register-link check
 - ⬜ k-threshold for patterns entering the shared base (anti re-identification)
 - ⬜ Three confirmation levels: user / document / court ruling

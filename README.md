@@ -6,7 +6,7 @@
 
 > 🏛️ **Practitioners:** lawyers who use the tool may list themselves voluntarily in [PRACTITIONERS.md](PRACTITIONERS.md) (with a link to the official register; not an endorsement).
 
-> 🛡️ **Two-tier knowledge base:** community hypotheses start UNCONFIRMED and reach the GENERAL base only with ≥ 100 distinct non-blocked IDs and enough weighted strength (user / document / court ruling), or when the maintainer adds them. Blocked IDs are ignored everywhere. Until IDs are signed, only the maintainer path promotes. Details: `bezpieczenstwo/baza_hipotez.py`.
+> 🛡️ **Two-tier knowledge base:** community hypotheses start UNCONFIRMED and reach the GENERAL base only with ≥ 100 distinct non-blocked IDs and enough weighted strength (user / document / court ruling), or when the maintainer adds them. Blocked IDs are ignored everywhere. Until IDs are signed, only the maintainer path promotes. Details: `bezpieczenstwo/baza_hipotez.py`. Compare both bases for the same facts, with differences kept separate: `bezpieczenstwo/porownaj_bazy.py` (only the approved column can support a finding).
 
 > ⚠️ **Jurisdiction: this version contains Polish law only.** The method (fact vs thesis, boundary scan, asymmetry, fallibility check) is the same for any country, but the rules, deadlines, public holidays, cost rules and provisions shipped here are **Polish** (KPC, KC, UKomS, UKK) and serve as development material for the algorithm. **Do not use this version for another country** – results would be wrong. Other jurisdictions need their own rule set. Not legal advice.
 
