@@ -20,7 +20,7 @@ Not legal advice. The representative checks every provision by hand.
 Usage:
   python raport_pelnomocnik.py --sprawy sprawy.json --zdarzenia zdarzenia.csv [--dzis YYYY-MM-DD] [--lang en|pl] [--out raport.md]
 """
-import argparse, datetime as dt, json, re, sys
+import argparse, datetime as dt, json, os, re, sys
 from collections import defaultdict
 
 import walidator_egzekucji as W

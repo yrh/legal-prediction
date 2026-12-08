@@ -293,3 +293,13 @@ def test_samokontrola_errata_zakres():
     assert SK.sprawdz(sp, zd, "2026-12-08", errata_path=ep)["wyn"]["S3"]
     json.dump({"bledy": [{"id": "X3", "wzorzec": "Sprawa A", "blad": "test", "wyjatek": "Sprawa"}]}, open(ep, "w"))
     assert not SK.sprawdz(sp, zd, "2026-12-08", errata_path=ep)["wyn"]["S3"]
+
+
+def test_raport_pelnomocnik_cli_samokontrola():
+    import raport_pelnomocnik as RP
+    root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "przyklad")
+    tmp = tempfile.mkdtemp(); st, out = os.path.join(tmp, "st.json"), os.path.join(tmp, "p.md")
+    json.dump({"aktywne": 2}, open(st, "w"))
+    RP.main(["--sprawy", os.path.join(root, "sprawy.json"), "--zdarzenia", os.path.join(root, "zdarzenia.csv"),
+             "--dzis", "2026-12-08", "--samokontrola", st, "--out", out])
+    assert "Self-check: 2 active" in open(out, encoding="utf-8").read()
