@@ -121,7 +121,10 @@ def glebokie(cfg, nagl, wiersze, dzis, sp, zd, ustalenia, hot):
     for a_, b_ in itertools.combinations(kand, 2):
         rr = [r for i, r in enumerate(wiersze) if i not in (idx[a_], idx[b_])]
         u, _ = O.policz(cfg, nagl, rr, dzis)
-        ubyt = sorted(k for k in jedno if k not in u)
+        def _wlasny(k, opis):          # a finding always depends on its own evidence row – not a dependency
+            d_ = opis.split(" ")[0].split("-")
+            return len(d_) == 3 and k[2] == f"{d_[2]}.{d_[1]}.{d_[0]}" and k[3] in opis
+        ubyt = sorted(k for k in jedno if k not in u and not _wlasny(k, a_) and not _wlasny(k, b_))
         if ubyt:
             pary.append([a_, b_, [f"{k[0]} {k[2]} {k[3]}" for k in ubyt]])
     c, s, z = W.wczytaj(sp, zd)
