@@ -1,0 +1,117 @@
+{
+  "opis": "Rejestr błędów prawnych wykrytych podczas analiz. Każdy wpis to reguła kontrolna (lint pism + ostrzeżenia przy kandydatach). Dopisuj: python rag/rag_prawo.py dodaj-blad. Zgłoszenia do wspólnego rejestru – przez pull request.",
+  "bledy": [
+    {
+      "id": "E01",
+      "wzorzec": "804\\s*§\\s*1[^.]{0,120}(związany|terminem)",
+      "blad": "art. 804 § 1 KPC użyty jako podstawa związania komornika terminem płatności",
+      "poprawka": "Art. 804 § 1 KPC mówi, że organ egzekucyjny NIE bada zasadności ani wymagalności obowiązku – przepis działa przeciw argumentowi. Oprzeć na treści tytułu, art. 7 Konstytucji, art. 799 § 1 KPC.",
+      "zrodlo": "tekst KPC (ELI), weryfikacja 01.12.2026",
+      "wykryto": "2026-12-01"
+    },
+    {
+      "id": "E02",
+      "wzorzec": "105\\s*ust\\.\\s*1\\s*pkt\\s*1",
+      "blad": "art. 105 ust. 1 pkt 1 Prawa bankowego jako podstawa żądania danych przez klienta",
+      "poprawka": "Podstawą jest art. 15 ust. 1 i 3 RODO.",
+      "zrodlo": "Prawo bankowe (ELI), 01.12.2026",
+      "wykryto": "2026-12-01"
+    },
+    {
+      "id": "E03",
+      "wzorzec": "art\\.\\s*22\\s*ust\\.\\s*[12][^.]{0,80}(komornikach|UKomS)|4[- ]dniow\\w+ termin",
+      "blad": "art. 22 UKomS jako termin 4 dni na przekazanie środków",
+      "poprawka": "Termin przekazania: art. 31 ust. 1 UKomS (alimenty: niezwłocznie; pozostałe 4 dni); odsetki i zawiadomienie prezesa: art. 31 ust. 2.",
+      "zrodlo": "UKomS t.j. Dz.U. 2026 poz. 881, 02.12.2026",
+      "wykryto": "2026-12-01"
+    },
+    {
+      "id": "E04",
+      "wzorzec": "art\\.\\s*166[^.]{0,60}(skarg|nadzór administracyjn)",
+      "blad": "art. 166 UKomS jako skarga administracyjna",
+      "poprawka": "Skarga do prezesa sądu: art. 175 ust. 2 pkt 7 i art. 179 UKomS.",
+      "zrodlo": "UKomS, 01.12.2026",
+      "wykryto": "2026-12-01"
+    },
+    {
+      "id": "E05",
+      "wzorzec": "767\\s*§\\s*4[^.]{0,60}3 dni",
+      "blad": "art. 767 § 4 KPC jako 3 dni komornika",
+      "poprawka": "3 dni komornika: art. 767 § 5; § 4 to tydzień na skargę.",
+      "zrodlo": "KPC, 01.12.2026",
+      "wykryto": "2026-12-01"
+    },
+    {
+      "id": "E06",
+      "wzorzec": "222\\s*ust\\.\\s*1",
+      "blad": "art. 222 ust. 1 UKomS",
+      "poprawka": "Art. 222 UKomS nie ma ustępów – punkty (np. pkt 1, pkt 4).",
+      "zrodlo": "UKomS t.j. 2026 poz. 881, 02.12.2026",
+      "wykryto": "2026-12-02"
+    },
+    {
+      "id": "E07",
+      "wzorzec": "39\\s*ust\\.\\s*2\\s*pkt\\s*8",
+      "blad": "art. 39 ust. 2 pkt 8 UKK",
+      "poprawka": "Taki przepis nie istnieje; koszt doręczenia zawiadomienia o wszczęciu – art. 6 pkt 8 UKK.",
+      "zrodlo": "UKK, 01.12.2026",
+      "wykryto": "2026-12-01"
+    },
+    {
+      "id": "E08",
+      "wzorzec": "1083\\s*§\\s*1[^.]{0,80}przysz|1081[^.]{0,80}przysz",
+      "blad": "art. 1083 § 1 albo art. 1081 KPC jako przepis o ratach przyszłych",
+      "poprawka": "1083 § 1 = egzekucja z dochodów do 3/5; raty przyszłe – art. 1083 § 4 (zawieszenie) i art. 1025 § 1 pkt 2¹.",
+      "zrodlo": "KPC, 02.12.2026",
+      "wykryto": "2026-12-02"
+    },
+    {
+      "id": "E09",
+      "wzorzec": "nie wolno\\s+(blokować|zajmować)[^.]{0,40}przysz|(nigdy|żadnego dłużnika)[^.]{0,60}przyszł",
+      "blad": "teza, że egzekucja nie może obejmować rat przyszłych",
+      "poprawka": "Art. 1083 § 4 KPC zakłada egzekucję co do rat przyszłych; kwestionować rozmiar zajęcia i pobranie przed terminem, nie samo zajęcie.",
+      "zrodlo": "KPC art. 1083 § 4, 07.12.2026",
+      "wykryto": "2026-12-07"
+    },
+    {
+      "id": "E10",
+      "wzorzec": "kwot\\w* woln\\w*|minimum socjaln",
+      "blad": "kwota wolna / minimum socjalne przy egzekucji alimentów z rachunku",
+      "poprawka": "Art. 1083 § 2 KPC: rachunek bankowy podlega egzekucji alimentów w pełnej wysokości. Argument: brak długu (art. 889 § 1 pkt 1), nie kwota wolna.",
+      "zrodlo": "KPC, 07.12.2026",
+      "wykryto": "2026-12-07"
+    },
+    {
+      "id": "E11",
+      "wzorzec": "komornik\\w*[^.]{0,40}(zatrzym|zablokow)\\w*[^.]{0,20}prawo jazdy",
+      "blad": "komornik zatrzymuje prawo jazdy",
+      "poprawka": "Zatrzymanie: starosta na wniosek gminy (organ właściwy dłużnika). Komornik ma obowiązek informacyjny – art. 3 ust. 6 ustawy o pomocy osobom uprawnionym do alimentów.",
+      "zrodlo": "Dz.U. 2026 poz. 79, 07.12.2026",
+      "wykryto": "2026-12-07"
+    },
+    {
+      "id": "E12",
+      "wzorzec": "prezydent\\w*[^.]{0,40}nadz[oó]r",
+      "blad": "prezydent miasta jako organ nadzoru nad komornikiem",
+      "poprawka": "Nadzór: prezes sądu rejonowego, Minister Sprawiedliwości, samorząd komorniczy. Gmina może żądać informacji (art. 3 ust. 6 ustawy o pomocy…).",
+      "zrodlo": "07.12.2026",
+      "wykryto": "2026-12-07"
+    },
+    {
+      "id": "E14",
+      "wzorzec": "art\\.\\s*9\\s*§\\s*1[^.]{0,40}(13|wgląd|udostępn)|art\\.\\s*9 KPC",
+      "blad": "art. 9 KPC jako podstawa wglądu w akta komornicze",
+      "poprawka": "Wgląd i kopie: rozporządzenie MS z 14.12.2018 (Dz.U. 2018 poz. 2455), podstawa art. 157 UKomS.",
+      "zrodlo": "01.12.2026",
+      "wykryto": "2026-12-01"
+    },
+    {
+      "id": "E15",
+      "wzorzec": "zgodnie z art\\. 451",
+      "blad": "art. 451 KC jako pewna podstawa zaliczenia nadpłat na przyszłe raty",
+      "poprawka": "Niezweryfikowane; czy nadpłacone alimenty zalicza się na raty przyszłe – sporne. Nie powoływać bez sprawdzenia.",
+      "zrodlo": "07.12.2026",
+      "wykryto": "2026-12-07"
+    }
+  ]
+}

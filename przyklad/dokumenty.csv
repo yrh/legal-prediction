@@ -1,0 +1,8 @@
+data,nadawca,kanal,sprawy_dotyczy,sprawy_odpowiedz,odpowiedz_na,adres_kancelarii,cechy,zrodlo
+# DANE PRZYKŁADOWE. cechy: alimenty_zalegle; zawiadomienie_o_zajeciu; powoluje_SMS; tylko_forma; zajecie_US_wazne; wniosek_karta …
+2026-03-20,komornik,poczta,Sprawa B,,,,alimenty_zalegle;zawiadomienie_o_zajeciu,zawiadomienie
+2026-03-12,komornik,poczta,Sprawa A,,,,zawiadomienie_o_zajeciu,zawiadomienie
+2026-05-10,dluznik,SMS,Sprawa A;Sprawa B,,,,,SMS do kancelarii
+2026-08-18,dluznik,e-Doręczenia,Sprawa A;Sprawa B,,,,wniosek_karta,pismo dłużnika
+2026-08-20,komornik,e-Doręczenia,Sprawa A;Sprawa B,Sprawa A,2026-08-18,ul. Stara 5,powoluje_SMS;tylko_forma,odpowiedź organu
+2026-09-01,urzad_skarbowy,e-US,Sprawa A;Sprawa B,,,,zajecie_US_wazne,wydruk e-US

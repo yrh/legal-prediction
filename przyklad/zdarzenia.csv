@@ -1,0 +1,31 @@
+data,typ,sprawa,kwota,opis,zrodlo,klucz
+# DANE PRZYKŁADOWE, ZMYŚLONE. Typy: WPLATA, POBRANIE, BLOKADA (klucz = data rejestracji), ZAJECIE, ZAWIADOMIENIE (klucz DATA_DOKUMENTU / INFO), PRZEKAZANIE, PISMO, UWAGA, ZWROT
+2026-03-12,ZAJECIE,Sprawa A,,rachunek bank 1,zawiadomienie,
+2026-03-12,ZAJECIE,Sprawa A,,rachunek bank 2,zawiadomienie,
+2026-03-12,ZAJECIE,Sprawa A,,nadpłaty podatkowe,e-US,
+2026-03-12,ZAWIADOMIENIE,Sprawa A,,o wszczęciu i zajęciu,list polecony,
+2026-03-20,ZAJECIE,Sprawa B,,rachunek bank 1 – wykazuje zaległość,zawiadomienie,
+2026-03-14,POBRANIE,Sprawa A,660.00,,wyciąg bank 1,
+2026-03-25,POBRANIE,Sprawa B,881.20,,wyciąg bank 1,
+2026-04-05,WPLATA,Sprawa A,600.00,rata kwiecień,przelew,
+2026-04-08,POBRANIE,Sprawa A,601.20,,wyciąg bank 1,
+2026-04-15,WPLATA,Sprawa B,400.00,rata kwiecień,przelew,
+2026-04-19,POBRANIE,Sprawa B,401.20,,wyciąg bank 1,
+2026-05-04,WPLATA,Sprawa A,500.00,,przelew wspólny 1000 zł,
+2026-05-04,WPLATA,Sprawa B,500.00,,przelew wspólny 1000 zł,
+2026-05-09,BLOKADA,Sprawa A,601.20,,zrzut bank 1,rej 09.05
+2026-05-19,BLOKADA,Sprawa B,401.20,,zrzut bank 1,rej 19.05
+2026-06-06,WPLATA,Sprawa A,600.00,rata czerwiec,przelew,
+2026-06-09,BLOKADA,Sprawa A,1202.40,,zrzut bank 1,rej 09.05
+2026-06-14,WPLATA,Sprawa B,400.00,rata czerwiec,przelew,
+2026-06-19,BLOKADA,Sprawa B,802.40,,zrzut bank 1,rej 19.05
+2026-07-07,WPLATA,Sprawa A,600.00,rata lipiec,przelew,
+2026-07-09,BLOKADA,Sprawa A,1803.60,,zrzut bank 1,rej 09.05
+2026-07-16,WPLATA,Sprawa B,400.00,rata lipiec,przelew,
+2026-07-19,BLOKADA,Sprawa B,1203.60,,zrzut bank 1,rej 19.05
+2026-07-21,PRZEKAZANIE,Sprawa A,1200.00,,wyciąg wierzyciela,
+2026-08-06,WPLATA,Sprawa A,600.00,rata sierpień,przelew,
+2026-08-21,PRZEKAZANIE,Sprawa A,600.00,,wyciąg wierzyciela,
+2026-08-20,ZAWIADOMIENIE,Sprawa A,,odpowiedź organu na pismo,poczta,INFO
+2026-09-09,BLOKADA,Sprawa A,1803.60,,zrzut bank 1,rej 09.05
+2026-09-19,BLOKADA,Sprawa B,1203.60,,zrzut bank 1,rej 19.05

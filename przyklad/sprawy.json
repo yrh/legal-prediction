@@ -1,0 +1,20 @@
+{
+  "sprawy": {
+    "Sprawa A": {
+      "rata": 600,
+      "dzien_platnosci": 10,
+      "pierwsza_rata": "2026-03-10",
+      "opis": "przykład – wyrok"
+    },
+    "Sprawa B": {
+      "rata": 400,
+      "dzien_platnosci": 20,
+      "pierwsza_rata": "2026-03-20",
+      "opis": "przykład – ugoda"
+    }
+  },
+  "koszty_bufor_procent": 10,
+  "data_wiedzy": "2026-08-20",
+  "data_wiedzy_dowod": "odpowiedź organu na pismo dłużnika (przykład)",
+  "adres_kancelarii_oficjalny": "ul. Przykładowa 1"
+}

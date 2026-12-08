@@ -1,0 +1,157 @@
+# -*- coding: utf-8 -*-
+"""Testy walidatora na sztucznych danych (python test_walidator.py)."""
+import json, os, tempfile, datetime as dt
+from decimal import Decimal as D
+import walidator_egzekucji as W
+
+CFG = {"sprawy": {"S": {"rata": 500, "dzien_platnosci": 10, "pierwsza_rata": "2026-01-10"}},
+       "koszty_bufor_procent": 10, "data_wiedzy": "2026-03-01", "data_wiedzy_dowod": "test"}
+
+
+def run(rows, dzis="2026-04-30"):
+    tmp = tempfile.mkdtemp()
+    sp, zd = os.path.join(tmp, "s.json"), os.path.join(tmp, "z.csv")
+    json.dump(CFG, open(sp, "w", encoding="utf-8"))
+    with open(zd, "w", encoding="utf-8") as f:
+        f.write("data,typ,sprawa,kwota,opis,zrodlo,klucz\n")
+        for r in rows:
+            f.write(",".join(r) + "\n")
+    cfg, s, z = W.wczytaj(sp, zd)
+    return W.Walidator(cfg, s, z, W.d(dzis)).run()
+
+
+def pick(u, reg):
+    return [x for x in u if x["regula"] == reg]
+
+
+def test_r1_terminy():
+    u = run([("2026-01-11", "POBRANIE", "S", "500", "", "bank", ""),
+             ("2026-01-11", "PRZEKAZANIE", "S", "500", "", "", ""),     # 0 dni -> OK
+             ("2026-02-11", "POBRANIE", "S", "500", "", "bank", ""),
+             ("2026-02-14", "PRZEKAZANIE", "S", "500", "", "", ""),     # 3 dni -> DO_OCENY
+             ("2026-03-11", "POBRANIE", "S", "500", "", "bank", ""),
+             ("2026-03-25", "PRZEKAZANIE", "S", "500", "", "", "")])    # 14 dni -> NARUSZENIE
+    st = [x["status"] for x in pick(u, "R1")]
+    assert st == ["OK", "DO_OCENY", "NARUSZENIE"], st
+
+
+def test_r1_brak_przekazan():
+    u = run([("2026-01-11", "POBRANIE", "S", "500", "", "bank", "")])
+    assert pick(u, "R1")[0]["status"] == "BRAK_DANYCH"
+
+
+def test_r1_nieprzekazana_reszta():
+    u = run([("2026-01-11", "POBRANIE", "S", "500", "", "bank", ""),
+             ("2026-01-12", "PRZEKAZANIE", "S", "300", "", "", "")], dzis="2026-02-01")
+    st = [x["status"] for x in pick(u, "R1")]
+    assert st == ["DO_OCENY", "NARUSZENIE"], st  # 300 po 1 dniu; 200 wisi 21 dni
+
+
+def test_r2_ok_i_nadmiar():
+    u = run([("2026-02-12", "BLOKADA", "S", "1000", "", "", "b1"),   # zaległe 2 raty = 1000, limit 1100 -> OK
+             ("2026-03-05", "POBRANIE", "S", "1000", "", "bank", ""),
+             ("2026-03-06", "BLOKADA", "S", "500", "", "", "b1")])   # zaległość 0 -> nadmiar 500, po dacie wiedzy
+    r2 = pick(u, "R2")
+    assert [x["status"] for x in r2] == ["OK", "DO_OCENY"], r2
+    assert "nadmiar 500,00 zł" in r2[1]["fakt"]
+    assert len(pick(u, "R7")) == 1
+
+
+def test_r3_pobranie_bez_zaleglosci():
+    u = run([("2026-01-05", "WPLATA", "S", "500", "", "", ""),
+             ("2026-01-09", "POBRANIE", "S", "100", "", "bank", "")])
+    r3 = pick(u, "R3")
+    assert len(r3) == 1 and "przy braku zaległej raty" in r3[0]["fakt"]
+
+
+def test_r3_nie_flaguje_gdy_zaleglosc():
+    u = run([("2026-01-13", "POBRANIE", "S", "500", "", "bank", "")])  # 10.01.2026 = sobota -> koniec 12.01 (art. 115 KC)
+    assert pick(u, "R3") == []
+
+
+def test_art115_sobota():
+    u = run([("2026-01-12", "ZAJECIE", "S", "", "bank", "", "")])  # poniedziałek po sobocie 10.01 – jeszcze w terminie
+    r4 = pick(u, "R4")
+    assert len(r4) == 1 and "najwcześniej 13.01.2026" in r4[0]["fakt"] and "1 dn. za wcześnie" in r4[0]["fakt"], r4
+    u = run([("2026-02-10", "ZAJECIE", "S", "", "bank", "", ""),     # wtorek = dzień płatności -> 1 dzień za wcześnie
+             ("2026-01-13", "WPLATA", "S", "500", "", "", "")])
+    r4 = pick(u, "R4")
+    assert len(r4) == 1 and "najwcześniej 11.02.2026" in r4[0]["fakt"], r4
+    assert W.koniec_terminu(W.d("2026-04-06")) == W.d("2026-04-07")  # Poniedziałek Wielkanocny
+
+
+def test_badanie_stany():
+    import badanie as B
+    tmp = tempfile.mkdtemp()
+    sp, zd = os.path.join(tmp, "s.json"), os.path.join(tmp, "z.csv")
+    json.dump(CFG, open(sp, "w", encoding="utf-8"))
+    open(zd, "w", encoding="utf-8").write("data,typ,sprawa,kwota,opis,zrodlo,klucz\n2026-01-12,ZAJECIE,S,,bank,,\n")
+    cfg, s, z = W.wczytaj(sp, zd)
+    w = W.Walidator(cfg, s, z, W.d("2026-01-20")); w.run()
+    b = B.Badanie(w); wy = b.run()
+    assert [x["stan"] for x in wy if x["co"] == "zajęcie przed wymagalnością"] == ["OTWARTA"], wy
+    assert B.t_1([D("1.20")] * 3, 0)["s"] == 0.0
+
+
+def test_r4_r6():
+    u = run([("2026-01-12", "ZAJECIE", "S", "", "bank", "", ""),          # koniec terminu (art. 115 KC) -> brak zaległości
+             ("2026-01-13", "ZAJECIE", "S", "", "bank A", "", ""),
+             ("2026-01-13", "ZAJECIE", "S", "", "bank B", "", "")])
+    assert len(pick(u, "R4")) == 1
+    assert len(pick(u, "R6")) == 1
+
+
+def test_r5():
+    u = run([("2026-01-11", "ZAJECIE", "S", "", "bank", "", ""),
+             ("2026-01-14", "ZAWIADOMIENIE", "S", "", "o zajęciu", "", ""),
+             ("2026-02-11", "ZAJECIE", "S", "", "US", "", ""),
+             ("2026-02-12", "ZAWIADOMIENIE", "S", "", "inne", "", "INFO")])
+    r5 = pick(u, "R5")
+    assert r5[0]["status"] == "OK" and "do 21.01.2026" in r5[0]["fakt"]
+    assert r5[1]["status"] == "DO_OCENY"   # INFO nie liczy się jako zawiadomienie o czynności
+
+
+def test_r8():
+    u = run([("2026-01-05", "WPLATA", "S", "500", "", "", ""),
+             ("2026-01-08", "POBRANIE", "S", "200", "", "bank", ""),
+             ("2026-02-03", "WPLATA", "S", "500", "", "", "")])
+    r8 = pick(u, "R8")
+    assert [x["status"] for x in r8] == ["DO_OCENY", "OK"], r8
+
+
+def test_watki():
+    rows = [("2026-01-20", "BLOKADA", "S", "100", "", "", "b"),
+            ("2026-02-20", "BLOKADA", "S", "601.20", "", "", "b"),
+            ("2026-03-20", "BLOKADA", "S", "1102.40", "", "", "b"),
+            ("2026-03-01", "WPLATA", "S", "500", "", "", ""),
+            ("2026-03-02", "UWAGA", "S", "", "zły adres", "pismo", "")]
+    tmp = tempfile.mkdtemp(); sp, zd = os.path.join(tmp, "s.json"), os.path.join(tmp, "z.csv")
+    json.dump(CFG, open(sp, "w", encoding="utf-8"))
+    with open(zd, "w", encoding="utf-8") as f:
+        f.write("data,typ,sprawa,kwota,opis,zrodlo,klucz\n"); [f.write(",".join(r) + "\n") for r in rows]
+    cfg, s, z = W.wczytaj(sp, zd); w = W.Walidator(cfg, s, z, W.d("2026-04-01"))
+    ws = w.watki(); kody = [x[0] for x in ws]
+    assert any(x[0] == "A1" and "501,20" in x[3] and "2 razy" in x[3] for x in ws), ws
+    assert "A6" in kody and "A7" in kody
+
+
+def test_pytania():
+    rows = [("2026-01-05", "WPLATA", "S", "1500", "", "", ""),       # nadpłata 1000 ponad ratę
+            ("2026-01-11", "POBRANIE", "S", "100", "", "bank", "")]
+    tmp = tempfile.mkdtemp(); sp, zd = os.path.join(tmp, "s.json"), os.path.join(tmp, "z.csv")
+    json.dump(CFG, open(sp, "w", encoding="utf-8"))
+    with open(zd, "w", encoding="utf-8") as f:
+        f.write("data,typ,sprawa,kwota,opis,zrodlo,klucz\n"); [f.write(",".join(r) + "\n") for r in rows]
+    cfg, s, z = W.wczytaj(sp, zd); w = W.Walidator(cfg, s, z, W.d("2026-03-30")); w.run()
+    P = {p[0]: p[1] for p in w.pytania()}
+    assert P["S: czy była nadpłata?"] == "TAK"
+    assert any(k.startswith("S: czy wpływy ponad ratę") and v == "BRAK DANYCH" for k, v in P.items()), P
+    assert P["S: czy opłata 10% mogła zostać naliczona od kwot ponad zaległość?"] == "TAK"
+
+
+if __name__ == "__main__":
+    n = 0
+    for k, f in list(globals().items()):
+        if k.startswith("test_"):
+            f(); n += 1
+    print(f"OK – {n} testów")
