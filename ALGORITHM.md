@@ -58,7 +58,16 @@ Status: design, 2026-12-08. Parts already implemented are marked in [ROADMAP.md]
 5. **Scenarios.** For every unknown (no settlement statement, no delivery date) the engine computes all variants. Only what holds in every variant goes into the report ("robust"). The rest is described as depending on the missing document.
 6. **Output**: YES / NO / NO DATA questions, with FACT, THESIS, provision and missing evidence under each.
 
-## 3. Self-learning (daily cycle) – design only
+4g. **Daily self-check (implemented, `walidator/samokontrola.py`).** Runs once a day: GitHub Actions on the example data (badge in README), and the user's private scheduled task on his own data.
+   - Dependency analysis: for every finding – the input rows, assumptions and scenarios it depends on; for every row – how many findings hang on it (rows to verify first).
+   - Automatic checks: S1 determinism, S2 status guard (no CONFIRMED without a finding robust in everything), S3 errata lint (no provision recorded as wrong), S4 no intent claims, S5 disclaimer (only an aid + Polish law only) in every report, S6 data integrity, S7 reproducibility against the previous run.
+   - Learning from its own errors: every FAIL is recorded in `bledy_auto.json` (ACTIVE); when it clears it becomes RESOLVED and stays in the history.
+   - Safety rule that removes the need for human approval: **an automatically detected error can only make the output more cautious, never stronger.** While an error is ACTIVE, the lawyer report shows every CONFIRMED point as PROBABLE and says why. An auto-error never adds a finding, never raises a status and never changes input data.
+   - Status: `status_samokontroli.md` / `.json` – date, data fingerprint, checks, findings, robust count, rows to verify first, active errors.
+   - First run (08.12.2026) detected a real gap: the intervention draft lacked the jurisdiction notice (S5). Fixed the same day; the register shows it as RESOLVED.
+   - The self-check is fallible too: its first run on real data raised a false S3 alarm (a report describing an address discrepancy, matched against an errata entry limited to the debtor's own letters). S3 now honours each entry's scope and exceptions; recorded and RESOLVED.
+
+## 3. Self-learning (daily cycle) – design only (except 4g)
 
 Once a day, for every user who opted in:
 

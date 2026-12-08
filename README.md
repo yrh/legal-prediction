@@ -1,5 +1,7 @@
 # legal-prediction – bailiff enforcement audit (Poland only)
 
+[![daily self-check](https://github.com/yrh/legal-prediction/actions/workflows/samokontrola.yml/badge.svg)](https://github.com/yrh/legal-prediction/actions/workflows/samokontrola.yml) – once a day: dependency analysis + automatic error checks S1–S7 ([details](ALGORITHM.md), section 4g).
+
 > 🔮 **A prediction tool, not a verdict.** Rules of analysis: [ANALYSIS_RULES.md](ANALYSIS_RULES.md).
 
 > ⚖️ **Only an aid for parties and lawyers – not legal advice.** The tool does not replace a lawyer and creates no client relationship. Every finding and provision must be checked by the user or a qualified lawyer before use. No liability for decisions based on its output. Full text: [DISCLAIMER.md](DISCLAIMER.md).
@@ -24,7 +26,7 @@
 
 > **RAG knowledge base – one rule:** anyone can submit a legal provision (`spolecznosc/rag_kwarantanna/`), but only what passes validation gets in: match with the official text from the Polish Parliament API (ELI), no injection or personal data, no contradiction with the base, no drop in retrieval accuracy.
 
-> **Distributed (as it is today):** no central server, no central case database. Everyone computes locally (CPU); case data never leaves the user's computer. Working today: anonymiser, anonymous export/import of ratings, checks on every change. **In preparation** (described in [ALGORITHM.md](ALGORITHM.md), sections 5 and 5a, no code yet): signed signals, participant IDs, distributed aggregation, daily cycle.
+> **Distributed (as it is today):** no central server, no central case database. Everyone computes locally (CPU); case data never leaves the user's computer. Working today: anonymiser, anonymous export/import of ratings, checks on every change. **In preparation** (described in [ALGORITHM.md](ALGORITHM.md), sections 5 and 5a, no code yet): signed signals, participant IDs, distributed aggregation, the full daily cycle (law updates, hypotheses). The daily self-check already runs (badge above).
 
 An open tool that detects anomalies in bailiff enforcement (*egzekucja komornicza*), starting with maintenance payments (*alimenty*).
 
@@ -50,6 +52,7 @@ Folder and file names are Polish legal/technical terms (see the glossary below).
 | `walidator/zaleznosci_dok.py` | dependencies from documents: reply in only some cases, authority address, communication channel (prediction), knowledge date, 3% rate, "arrears" on a day with none, instalments added before the deadline |
 | `walidator/badanie.py` | "pursue the result" mode: investigates every anomaly – proposes innocent hypotheses (costs, other case, deadline per Art. 115 KC) and tries to rule them out; Student's t-test (SciPy; cross-checked in GNU Octave when installed). End state: CONFIRMED / EXPLAINED / OPEN (with the document that would settle it) |
 | `walidator/raport_pelnomocnik.py` | first-pass report for a legal representative (`--lang en|pl`): ranked list of what to look at first, status CONFIRMED IN DATA / PROBABLE / OPEN, enforcement provisions plus civil and criminal provisions as pointers to examine (never findings), boundary patterns, asymmetry and the documents that would settle open points |
+| `walidator/samokontrola.py` | daily self-check: dependency analysis (which rows, assumptions and scenarios every finding depends on; rows to verify first), automatic checks S1–S7, register of detected errors `bledy_auto.json`, status `status_samokontroli.md`. An automatically detected error can only make the output more cautious (CONFIRMED → PROBABLE), never stronger – so it needs no human approval |
 | `walidator/omylnosc.py` | fallibility mechanism: removes every input row in turn and varies every assumption (cost buffer, Art. 115 KC shift, knowledge date); each finding gets a class ROBUST / ROW-DEPENDENT / ASSUMPTION; recorded analysis errors (`bledy_analizy.json`) are propagated and every changed finding is listed |
 | `walidator/interwencja.py` | intervention draft: when invariant boundary patterns are found, writes a DRAFT request (in Polish, for the authority) to limit the freeze to the amount due – facts and provisions only, no claim of intent; never sent automatically |
 | `walidator/anonimizuj.py` | anonymises your data (cases → S1, S2; dates shifted by a multiple of 28 years; amounts × random integer; descriptions and addresses removed) – all rule results stay identical |

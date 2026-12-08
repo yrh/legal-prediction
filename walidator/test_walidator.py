@@ -259,3 +259,36 @@ if __name__ == "__main__":
         if k.startswith("test_"):
             f(); n += 1
     print(f"OK – {n} testów")
+
+
+def test_samokontrola():
+    import samokontrola as SK, raport_pelnomocnik as RP, omylnosc as O
+    root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "przyklad")
+    sp, zd = os.path.join(root, "sprawy.json"), os.path.join(root, "zdarzenia.csv")
+    r = SK.sprawdz(sp, zd, "2026-12-08")
+    assert all(not v for v in r["wyn"].values()), r["wyn"]          # example data: every check passes
+    assert r["ustalenia"] and all("scenariusze" in x for x in r["ustalenia"])
+    # register: FAIL -> ACTIVE, later PASS -> RESOLVED; never removed
+    rej, nowe = SK.aktualizuj_rejestr([], {"S4": ["x: 'celowo'"]}, "2026-12-08")
+    assert len(nowe) == 1 and rej[0]["stan"] == "ACTIVE"
+    rej, nowe = SK.aktualizuj_rejestr(rej, {"S4": []}, "2026-12-09")
+    assert not nowe and rej[0]["stan"] == "RESOLVED" and rej[0]["ustapil"] == "2026-12-09"
+    # an active auto-error can only lower the status: nothing CONFIRMED
+    cfg = json.load(open(sp, encoding="utf-8")); nag, rows = O._wiersze(zd)
+    txt = RP.zbuduj(cfg, nag, rows, "2026-12-08", "en", auto_bledy=1)
+    assert "**CONFIRMED IN DATA**" not in txt and "Self-check: 1 active" in txt
+    assert SK.ZAMIAR.search("komornik celowo zajął") and not SK.ZAMIAR.search("Systematic cause, not intent.")
+
+
+def test_samokontrola_errata_zakres():
+    """S3 respects 'tylko_pisma_dluznika' and 'wyjatek' – a report describing a discrepancy is not an error"""
+    import samokontrola as SK
+    root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "przyklad")
+    sp, zd = os.path.join(root, "sprawy.json"), os.path.join(root, "zdarzenia.csv")
+    tmp = tempfile.mkdtemp(); ep = os.path.join(tmp, "e.json")
+    json.dump({"bledy": [{"id": "X1", "wzorzec": "Sprawa A", "blad": "test", "tylko_pisma_dluznika": True}]}, open(ep, "w"))
+    assert not SK.sprawdz(sp, zd, "2026-12-08", errata_path=ep)["wyn"]["S3"]
+    json.dump({"bledy": [{"id": "X2", "wzorzec": "Sprawa A", "blad": "test"}]}, open(ep, "w"))
+    assert SK.sprawdz(sp, zd, "2026-12-08", errata_path=ep)["wyn"]["S3"]
+    json.dump({"bledy": [{"id": "X3", "wzorzec": "Sprawa A", "blad": "test", "wyjatek": "Sprawa"}]}, open(ep, "w"))
+    assert not SK.sprawdz(sp, zd, "2026-12-08", errata_path=ep)["wyn"]["S3"]

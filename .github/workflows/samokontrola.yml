@@ -1,0 +1,31 @@
+name: daily-self-check
+# Once a day: dependency analysis + automatic error checks S1–S7 on the example data (przyklad/).
+# The badge in README shows the result. Private data is never used here.
+on:
+  schedule:
+    - cron: "47 5 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  self-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Self-check S1–S7 + dependency analysis
+        working-directory: walidator
+        run: python samokontrola.py --sprawy ../przyklad/sprawy.json --zdarzenia ../przyklad/zdarzenia.csv --dzis "$(date +%F)" --rejestr /tmp/bledy_auto.json --status /tmp/status.json --out /tmp/status_samokontroli.md
+      - name: Status in the job summary
+        if: always()
+        run: cat /tmp/status_samokontroli.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: self-check-status
+          path: |
+            /tmp/status_samokontroli.md
+            /tmp/bledy_auto.json

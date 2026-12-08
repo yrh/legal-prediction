@@ -10,6 +10,7 @@ Legend: ✅ done (in code, tested) · 🟡 partly done · ⬜ design only / not 
 - ✅ Anomaly investigation ("pursue the result"): innocent hypotheses, Student's t-test, GNU Octave cross-check
 - ✅ First-pass report for a legal representative (EN/PL): what to look at first, status, provisions; civil and criminal law as pointers
 - ✅ Fallibility mechanism: leave-one-out on inputs, assumption variants, propagation of recorded errors
+- ✅ Daily self-check: dependency analysis, automatic checks S1–S7, self-recorded error register (errors only lower confidence), daily status
 - ✅ Intervention draft: a detected boundary pattern is never ignored – a draft request to limit the freeze is generated for the user
 - ✅ Boundary patterns: margin the other side would need; invariance to the cost assumption
 - ✅ Asymmetry rule: direction of deviations with a sign test (fact, not intent)
@@ -31,7 +32,7 @@ Legend: ✅ done (in code, tested) · 🟡 partly done · ⬜ design only / not 
 - 🟡 Anonymous export/import of ratings
 - ⬜ Unique participant ID (Ed25519), offline queue, account linking
 - ⬜ Distributed aggregation of signals, reputation, Sybil protection
-- ⬜ Daily cycle: law updates, re-scan, hypotheses, predictions checked by later data
+- ⬜ Rest of the daily cycle: law updates, hypotheses, predictions checked by later data (the daily self-check already runs)
 
 ## Phase 3a – Integration
 - ✅ Remark module (uwagi): issue form, `uwaga.py`, MCP `report_remark`, link at the end of every report

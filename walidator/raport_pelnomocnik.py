@@ -79,7 +79,8 @@ T = {
 }
 
 
-def zbuduj(cfg, naglowek, wiersze, dzis, lang="en"):
+def zbuduj(cfg, naglowek, wiersze, dzis, lang="en", auto_bledy=0):
+    """auto_bledy = number of ACTIVE errors from the daily self-check (samokontrola.py); if > 0 nothing is CONFIRMED"""
     t, nz = T[lang], NAZWY[lang]
     bu, bp, zw, pw, zz, pz = O.analiza(cfg, naglowek, wiersze, dzis)
     W.ART115 = True
@@ -108,7 +109,7 @@ def zbuduj(cfg, naglowek, wiersze, dzis, lang="en"):
             mocne = [k for k in klucze if k not in krucha and k in sc_ok]
             # CONFIRMED only if at least one finding survives every single-row error, every assumption variant
             # AND all scenarios; the count of such findings is shown
-            st = "conf" if mocne else "prob"
+            st = "conf" if mocne and not auto_bledy else "prob"
             zal = sorted({d for k in krucha for d in (zw.get(k, []) + zz.get(k, []))})[:4]
             if len(sc_ok) < len(klucze):
                 zal.append(f"{len(klucze) - len(sc_ok)}/{len(klucze)} not in all {nsc} scenarios (fee, expenses, transfer split, due-date reading)")
@@ -121,7 +122,11 @@ def zbuduj(cfg, naglowek, wiersze, dzis, lang="en"):
     kolej = {"conf": 0, "prob": 1, "open": 2}
     waga = {"R4": 0, "R2": 1, "R3": 2, "R8": 3, "R5": 4, "R7": 5, "R1": 6}
     punkty.sort(key=lambda p: (kolej[p["st"]], waga.get(p["r"], 9)))
-    L = [f"# {t['title']} – {W.pl(W.d(dzis))}", "", f"*{t['juris']}*", "", t["legend"], "", f"## {t['look']}", ""]
+    L = [f"# {t['title']} – {W.pl(W.d(dzis))}", "", f"*{t['juris']}*", "", t["legend"], ""]
+    if auto_bledy:
+        L += [(f"**Self-check: {auto_bledy} active automatically detected error(s) – every CONFIRMED point is shown as PROBABLE until resolved.**"
+               if lang == "en" else f"**Samokontrola: {auto_bledy} aktywnych błędów wykrytych automatycznie – każdy punkt POTWIERDZONY jest pokazany jako PRAWDOPODOBNY, dopóki błąd nie ustąpi.**"), ""]
+    L += [f"## {t['look']}", ""]
     for i, p in enumerate(punkty, 1):
         pr = PRZEPISY.get(p["r"], {})
         def _pl(a):
@@ -160,11 +165,14 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--sprawy", default="sprawy.json"); ap.add_argument("--zdarzenia", default="zdarzenia.csv")
     ap.add_argument("--dzis", default=dt.date.today().isoformat()); ap.add_argument("--lang", default="en", choices=["en", "pl"])
-    ap.add_argument("--out")
+    ap.add_argument("--out"); ap.add_argument("--samokontrola", help="status_samokontroli.json from the daily self-check")
     a = ap.parse_args(argv)
     cfg = json.load(open(a.sprawy, encoding="utf-8"))
     nag, rows = O._wiersze(a.zdarzenia)
-    txt = zbuduj(cfg, nag, rows, a.dzis, a.lang)
+    akt = 0
+    if a.samokontrola and os.path.exists(a.samokontrola):
+        akt = json.load(open(a.samokontrola, encoding="utf-8")).get("aktywne", 0)
+    txt = zbuduj(cfg, nag, rows, a.dzis, a.lang, auto_bledy=akt)
     if a.out:
         open(a.out, "w", encoding="utf-8").write(txt); print(f"written: {a.out}")
     else:
