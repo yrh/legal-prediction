@@ -136,9 +136,12 @@ def dzien_wolny(x):
     return x in swieta(x.year)
 
 
+ART115 = True  # switch used by the fallibility check (omylnosc.py) to test the deadline-shift assumption
+
+
 def koniec_terminu(t):
     """art. 111 § 1 KC: termin kończy się z upływem ostatniego dnia; art. 115 KC: sobota/dzień wolny → następny dzień roboczy"""
-    while dzien_wolny(t):
+    while ART115 and dzien_wolny(t):
         t += dt.timedelta(days=1)
     return t
 
@@ -615,7 +618,11 @@ class Walidator:
         q("Czy pobierano pieniądze przy braku zaległej raty?", "TAK" if n3 else "NIE", f"{n3} pobrań", "tytuł wykonawczy; art. 7 Konstytucji; art. 799 § 1 KPC")
         q("Czy ratę pokrytą Twoją wpłatą mimo to pobrano?", "TAK" if ile("R8") else "NIE", f"{ile('R8')} przypadków", "art. 457 KC")
         if self.wiedza:
-            q("Czy po dacie wiedzy komornika zajęcia ograniczono?", "NIE" if ile("R7") else "TAK", f"{ile('R7')} odczytów z nadmiarem po {pl(self.wiedza)}", "art. 222 UKomS")
+            po = sorted({z.data for z in self.zd if z.typ == "BLOKADA" and z.data >= self.wiedza})
+            # no freeze snapshot after the knowledge date = no data (found by the fallibility check, omylnosc.py)
+            q("Czy po dacie wiedzy komornika zajęcia ograniczono?",
+              "NIE" if ile("R7") else ("TAK" if po else "BRAK DANYCH"),
+              f"{ile('R7')} odczytów z nadmiarem po {pl(self.wiedza)}" if po else f"brak zrzutów blokad po {pl(self.wiedza)}", "art. 222 UKomS")
         r1 = [x for x in u if x["regula"] == "R1"]
         q("Czy wiadomo, kiedy pieniądze trafiły do wierzyciela?", "NIE – BRAK DANYCH" if any(x["status"] == "BRAK_DANYCH" for x in r1) else "TAK",
           "potrzebne wiersze PRZEKAZANIE" if any(x["status"] == "BRAK_DANYCH" for x in r1) else f"{sum(1 for x in r1 if x['status']=='NARUSZENIE')} przekazań po > 7 dniach",

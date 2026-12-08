@@ -121,6 +121,21 @@ def test_interwencja():
     assert t and "PROJEKT" in t and "600,00 zł" in t and "zamiar" in t
 
 
+def test_omylnosc():
+    import omylnosc as O
+    nag = ["data", "typ", "sprawa", "kwota", "opis", "zrodlo", "klucz"]
+    rows = [["2026-01-05", "WPLATA", "S", "500", "", "", ""], ["2026-01-08", "BLOKADA", "S", "600", "", "", "b"]]
+    cfg = dict(CFG); cfg["data_wiedzy"] = "2026-01-07"
+    bu, bp, zw, pw, zz, pz = O.analiza(cfg, nag, rows, "2026-01-09")
+    assert any(k[0] == "R2" for k in bu)
+    assert all(zw.get(k) for k in bu if k[0] == "R2")          # R2 depends on the freeze row
+    cfg["data_wiedzy"] = "2026-01-20"                          # no snapshot after knowledge date
+    _, p = O.policz(cfg, nag, rows, "2026-01-25")
+    assert p["Czy po dacie wiedzy komornika zajęcia ograniczono?"] == "BRAK DANYCH", p
+    c2, r2 = O.zastosuj_bledy(cfg, nag, rows, [{"typ": "wiersz", "data": "2026-01-08", "typ_zdarzenia": "BLOKADA", "sprawa": "S", "poprawka": None}])
+    assert len(r2) == 1
+
+
 def test_r4_r6():
     u = run([("2026-01-12", "ZAJECIE", "S", "", "bank", "", ""),          # koniec terminu (art. 115 KC) -> brak zaległości
              ("2026-01-13", "ZAJECIE", "S", "", "bank A", "", ""),

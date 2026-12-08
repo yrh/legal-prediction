@@ -37,6 +37,7 @@ Folder and file names are Polish legal/technical terms (see the glossary below).
 | `walidator/razem.py` | several cases as one debt (e.g. two children, two deadlines) |
 | `walidator/zaleznosci_dok.py` | dependencies from documents: reply in only some cases, authority address, communication channel (prediction), knowledge date, 3% rate, "arrears" on a day with none, instalments added before the deadline |
 | `walidator/badanie.py` | "pursue the result" mode: investigates every anomaly – proposes innocent hypotheses (costs, other case, deadline per Art. 115 KC) and tries to rule them out; Student's t-test (SciPy; cross-checked in GNU Octave when installed). End state: CONFIRMED / EXPLAINED / OPEN (with the document that would settle it) |
+| `walidator/omylnosc.py` | fallibility mechanism: removes every input row in turn and varies every assumption (cost buffer, Art. 115 KC shift, knowledge date); each finding gets a class ROBUST / ROW-DEPENDENT / ASSUMPTION; recorded analysis errors (`bledy_analizy.json`) are propagated and every changed finding is listed |
 | `walidator/interwencja.py` | intervention draft: when invariant boundary patterns are found, writes a DRAFT request (in Polish, for the authority) to limit the freeze to the amount due – facts and provisions only, no claim of intent; never sent automatically |
 | `walidator/anonimizuj.py` | anonymises your data (cases → S1, S2; dates shifted by a multiple of 28 years; amounts × random integer; descriptions and addresses removed) – all rule results stay identical |
 | `walidator/errata.json` | register of legal errors – control rules for letters and findings |
@@ -78,6 +79,7 @@ The export contains no facts, amounts, event dates, case numbers, names or addre
 - Prediction ≠ legal status: conclusions drawn from an authority's behaviour are labelled as predictions.
 - An error found once becomes a control rule (errata); a false alarm becomes an exception.
 - Communication rule: say less than is actually there.
+- We are fallible. Every finding carries its fragility class; a recorded error is propagated to everything that depends on it.
 - No claims of intent. The asymmetry of deviations (sign test) is reported as a fact; it shows a systematic cause, never a motive.
 
 This tool is not legal advice.

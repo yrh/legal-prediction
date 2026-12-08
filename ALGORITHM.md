@@ -48,6 +48,12 @@ Status: design, 2026-12-08. Parts already implemented are marked in [ROADMAP.md]
    - Random errors go both ways; one-directional deviations point to a systematic cause. Sign test (binomial, two-sided), per case and for all cases together.
    - The result is a statistical FACT. It never becomes a claim of intent: intent cannot be read from numbers, and a complaint does not need it.
 4c. **Boundary patterns – required margin (implemented).** For every distinct freeze state the engine computes the cost margin (as % of arrears) the other side would need to explain it. Arrears = 0 means no margin can explain it: the finding is invariant to the cost assumption. Margins above 100% are also treated as invariant.
+4d. **Fallibility (implemented, `walidator/omylnosc.py`).** We assume the analysis can be wrong.
+   - Input sensitivity: every event row is removed in turn and everything is recomputed; a finding that changes depends on that row.
+   - Assumption sensitivity: cost buffer 0/10/20/50%, Art. 115 KC shift on/off, knowledge date ±30 days.
+   - Error propagation: errors recorded in `bledy_analizy.json` (wrong row, wrong assumption) are applied and every changed finding and YES/NO answer is listed.
+   - Classes: ROBUST, ROW-DEPENDENT (verify the listed rows first), ASSUMPTION (state the assumption).
+   - The check already found a defect in the tool itself: with no freeze snapshot after the knowledge date, the answer was "limited: YES" instead of "NO DATA". Fixed.
 5. **Scenarios.** For every unknown (no settlement statement, no delivery date) the engine computes all variants. Only what holds in every variant goes into the report ("robust"). The rest is described as depending on the missing document.
 6. **Output**: YES / NO / NO DATA questions, with FACT, THESIS, provision and missing evidence under each.
 
