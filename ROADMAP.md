@@ -8,6 +8,7 @@ Legend: ✅ done (in code, tested) · 🟡 partly done · ⬜ design only / not 
 - ✅ Rules R1–R8, side threads A1–A8, YES/NO questions
 - ✅ Boundary scan (day before / day of / day after deadline)
 - ✅ Anomaly investigation ("pursue the result"): innocent hypotheses, Student's t-test, GNU Octave cross-check
+- ✅ Asymmetry rule: direction of deviations with a sign test (fact, not intent)
 - ✅ Anonymiser (verified: identical results on anonymised data)
 - ✅ Scenario engine for unknowns (54 variants, `walidator/scenariusze.py`)
 - ⬜ More real cases from other people (validation beyond one case)

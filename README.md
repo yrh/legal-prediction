@@ -75,6 +75,7 @@ The export contains no facts, amounts, event dates, case numbers, names or addre
 - Prediction ≠ legal status: conclusions drawn from an authority's behaviour are labelled as predictions.
 - An error found once becomes a control rule (errata); a false alarm becomes an exception.
 - Communication rule: say less than is actually there.
+- No claims of intent. The asymmetry of deviations (sign test) is reported as a fact; it shows a systematic cause, never a motive.
 
 This tool is not legal advice.
 

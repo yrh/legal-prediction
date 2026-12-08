@@ -204,6 +204,36 @@ class Badanie:
                          f"zrzutów przed: {len(a)}, po: {len(b)}", H, r1,
                          "kolejne zrzuty blokad (zmiana = ograniczenie)", "art. 799 § 1 KPC; art. 222 UKomS")
 
+    # --- asymmetry: direction of deviations (sign test on distinct states)
+    def asymetria(self):
+        """Counts in which direction the freezes deviate from arrears + costs.
+        Random errors go both ways; one-directional deviations indicate a systematic cause.
+        Only distinct states are counted (one freeze persisting across snapshots = one state).
+        This is a statistical FACT; it says nothing about intent."""
+        from scipy import stats
+        wynik = []
+        for sid in self.w.sprawy:
+            stany = []
+            for d_ in self.snaps(sid):
+                sal = max(self.w.saldo_rano(sid, d_), D(0))
+                v = self.blokada(sid, d_) - sal * (1 + self.w.koszt_proc)
+                if v != 0 and (not stany or stany[-1] != v):
+                    stany.append(v)
+            plus, minus = sum(1 for v in stany if v > 0), sum(1 for v in stany if v < 0)
+            n = plus + minus
+            if n == 0:
+                continue
+            p = float(stats.binomtest(max(plus, minus), n, 0.5, alternative="two-sided").pvalue)
+            wynik.append(dict(sprawa=sid, stany=n, powyzej=plus, ponizej=minus, p=p,
+                              kierunek="against the debtor" if plus > minus else ("in the debtor's favour" if minus > plus else "balanced")))
+        if len(wynik) > 1:
+            P_, M_ = sum(x["powyzej"] for x in wynik), sum(x["ponizej"] for x in wynik)
+            p = float(stats.binomtest(max(P_, M_), P_ + M_, 0.5, alternative="two-sided").pvalue)
+            wynik.append(dict(sprawa="ALL CASES", stany=P_ + M_, powyzej=P_, ponizej=M_, p=p,
+                              kierunek="against the debtor" if P_ > M_ else ("in the debtor's favour" if M_ > P_ else "balanced")))
+        self.asym = wynik
+        return wynik
+
     # --- zamknięcie: stan końcowy
     def zamknij(self, co, sid, data, fakt, H, test, rozstrzygnie, przepis):
         stany = [h[1] for h in H]
@@ -235,6 +265,7 @@ class Badanie:
             self.zajecia_przed_wymagalnoscia()
             self.przyrosty()
             self.nadmiar_po_wiedzy()
+            self.asymetria()
             stan = [(x["co"], x["sprawa"], x["data"], x["stan"]) for x in self.wyniki]
             if stan == poprzedni:
                 self.rundy = i
@@ -262,6 +293,13 @@ def raport(b):
         ok = all(z[2] for z in b.zgodnosc_octave)
         L.append(f"Test t policzony drugi raz w GNU Octave: {len(b.zgodnosc_octave)} testów, zgodność {'pełna' if ok else 'BRAK – sprawdź'}.")
         L.append("")
+    if getattr(b, "asym", None):
+        L += ["## Asymmetry – direction of deviations (statistical fact, not a claim of intent)", "",
+              "| Case | Distinct states | Above arrears+costs | Below | Sign test p (two-sided) | Direction |", "|---|---|---|---|---|---|"]
+        for a in b.asym:
+            L.append(f"| {a['sprawa']} | {a['stany']} | {a['powyzej']} | {a['ponizej']} | {a['p']:.4f} | {a['kierunek']} |")
+        L += ["", "Random errors go both ways. One-directional deviations point to a systematic cause "
+              "(e.g. a formula that ignores payments). Intent cannot be read from numbers and is not needed for a complaint.", ""]
     ile = defaultdict(int)
     for x in w:
         ile[x["stan"]] += 1

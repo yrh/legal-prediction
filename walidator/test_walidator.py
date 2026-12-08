@@ -93,6 +93,19 @@ def test_badanie_stany():
     assert B.t_1([D("1.20")] * 3, 0)["s"] == 0.0
 
 
+def test_asymetria():
+    import badanie as B
+    tmp = tempfile.mkdtemp()
+    sp, zd = os.path.join(tmp, "s.json"), os.path.join(tmp, "z.csv")
+    json.dump(CFG, open(sp, "w", encoding="utf-8"))
+    open(zd, "w", encoding="utf-8").write("data,typ,sprawa,kwota,opis,zrodlo,klucz\n"
+        "2026-01-20,BLOKADA,S,900,,,b\n2026-02-20,BLOKADA,S,1700,,,b\n2026-03-20,BLOKADA,S,2500,,,b\n")
+    cfg, s, z = W.wczytaj(sp, zd)
+    w = W.Walidator(cfg, s, z, W.d("2026-03-31")); w.run()
+    a = B.Badanie(w).asymetria()
+    assert a and a[0]["powyzej"] == 3 and a[0]["ponizej"] == 0 and a[0]["kierunek"] == "against the debtor", a
+
+
 def test_r4_r6():
     u = run([("2026-01-12", "ZAJECIE", "S", "", "bank", "", ""),          # koniec terminu (art. 115 KC) -> brak zaległości
              ("2026-01-13", "ZAJECIE", "S", "", "bank A", "", ""),

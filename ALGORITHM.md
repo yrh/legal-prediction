@@ -43,6 +43,10 @@ Status: design, 2026-12-08. Parts already implemented are marked in [ROADMAP.md]
    - The t distribution handles small samples; one case usually has 5–20 observations, and with 3–6 the test has little power.
    - A test result is a statistical FACT. It becomes a legal thesis only together with a provision.
    - Implementation: SciPy in the prototype (`scipy.stats.ttest_1samp`, `ttest_ind(equal_var=False)`), Boost.Math (`students_t`) in C++. Both must give the same result in tests.
+4b. **Asymmetry rule (implemented in `walidator/badanie.py`).**
+   - For every case the engine counts in which direction the freezes deviate from arrears + costs, using distinct states only (a freeze that persists across snapshots counts once).
+   - Random errors go both ways; one-directional deviations point to a systematic cause. Sign test (binomial, two-sided), per case and for all cases together.
+   - The result is a statistical FACT. It never becomes a claim of intent: intent cannot be read from numbers, and a complaint does not need it.
 5. **Scenarios.** For every unknown (no settlement statement, no delivery date) the engine computes all variants. Only what holds in every variant goes into the report ("robust"). The rest is described as depending on the missing document.
 6. **Output**: YES / NO / NO DATA questions, with FACT, THESIS, provision and missing evidence under each.
 
