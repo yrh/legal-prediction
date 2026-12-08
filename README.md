@@ -1,5 +1,7 @@
 # legal-prediction – bailiff enforcement audit (Poland only)
 
+> 🔮 **A prediction tool, not a verdict.** Rules of analysis: [ANALYSIS_RULES.md](ANALYSIS_RULES.md).
+
 > ⚖️ **Only an aid for parties and lawyers – not legal advice.** The tool does not replace a lawyer and creates no client relationship. Every finding and provision must be checked by the user or a qualified lawyer before use. No liability for decisions based on its output. Full text: [DISCLAIMER.md](DISCLAIMER.md).
 
 > 💬 **Remarks (uwagi) – at every stage.** Something looks wrong? [Report a remark](https://github.com/yrh/legal-prediction/issues/new?template=remark.yml) – we check every one. Locally: `python walidator/uwaga.py --gdzie "..." --co "..."`; in Claude: tool `report_remark`. Every report ends with the same link. The maintainer is a programmer, not a lawyer – remarks from lawyers are essential.
