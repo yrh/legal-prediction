@@ -108,6 +108,19 @@ def test_asymetria():
     assert [round(x["margines"]) for x in g] == [80, 70, 67] and not any(x["niezmiennik"] for x in g), g
 
 
+def test_interwencja():
+    import badanie as B, interwencja as I
+    tmp = tempfile.mkdtemp()
+    sp, zd = os.path.join(tmp, "s.json"), os.path.join(tmp, "z.csv")
+    json.dump(CFG, open(sp, "w", encoding="utf-8"))
+    open(zd, "w", encoding="utf-8").write("data,typ,sprawa,kwota,opis,zrodlo,klucz\n"
+        "2026-01-05,WPLATA,S,500,,,\n2026-01-08,BLOKADA,S,600,,,b\n")
+    cfg, s, z = W.wczytaj(sp, zd)
+    w = W.Walidator(cfg, s, z, W.d("2026-01-09")); w.run()
+    t = I.projekt(w, B.Badanie(w))
+    assert t and "PROJEKT" in t and "600,00 zł" in t and "zamiar" in t
+
+
 def test_r4_r6():
     u = run([("2026-01-12", "ZAJECIE", "S", "", "bank", "", ""),          # koniec terminu (art. 115 KC) -> brak zaległości
              ("2026-01-13", "ZAJECIE", "S", "", "bank A", "", ""),

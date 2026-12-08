@@ -8,6 +8,7 @@ Legend: ✅ done (in code, tested) · 🟡 partly done · ⬜ design only / not 
 - ✅ Rules R1–R8, side threads A1–A8, YES/NO questions
 - ✅ Boundary scan (day before / day of / day after deadline)
 - ✅ Anomaly investigation ("pursue the result"): innocent hypotheses, Student's t-test, GNU Octave cross-check
+- ✅ Intervention draft: a detected boundary pattern is never ignored – a draft request to limit the freeze is generated for the user
 - ✅ Boundary patterns: margin the other side would need; invariance to the cost assumption
 - ✅ Asymmetry rule: direction of deviations with a sign test (fact, not intent)
 - ✅ Anonymiser (verified: identical results on anonymised data)

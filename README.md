@@ -37,6 +37,7 @@ Folder and file names are Polish legal/technical terms (see the glossary below).
 | `walidator/razem.py` | several cases as one debt (e.g. two children, two deadlines) |
 | `walidator/zaleznosci_dok.py` | dependencies from documents: reply in only some cases, authority address, communication channel (prediction), knowledge date, 3% rate, "arrears" on a day with none, instalments added before the deadline |
 | `walidator/badanie.py` | "pursue the result" mode: investigates every anomaly – proposes innocent hypotheses (costs, other case, deadline per Art. 115 KC) and tries to rule them out; Student's t-test (SciPy; cross-checked in GNU Octave when installed). End state: CONFIRMED / EXPLAINED / OPEN (with the document that would settle it) |
+| `walidator/interwencja.py` | intervention draft: when invariant boundary patterns are found, writes a DRAFT request (in Polish, for the authority) to limit the freeze to the amount due – facts and provisions only, no claim of intent; never sent automatically |
 | `walidator/anonimizuj.py` | anonymises your data (cases → S1, S2; dates shifted by a multiple of 28 years; amounts × random integer; descriptions and addresses removed) – all rule results stay identical |
 | `walidator/errata.json` | register of legal errors – control rules for letters and findings |
 | `rag/rag_prawo.py` | RAG: current statute texts from the Polish Parliament API (ELI) → vectors → candidate provisions for each fact; ratings, learning sessions, community export/import, letter lint |
