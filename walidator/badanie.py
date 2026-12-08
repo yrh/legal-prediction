@@ -234,6 +234,31 @@ class Badanie:
         self.asym = wynik
         return wynik
 
+    # --- boundary patterns: how big a margin would the other side need?
+    def granice(self):
+        """For every distinct freeze state: the cost margin (as % of arrears) that would be needed to
+        explain the freeze. Arrears = 0 means no margin can explain it (invariant to the cost assumption).
+        Same idea for deductions: a deduction on a day with no arrears is invariant to any cost buffer."""
+        out = []
+        for sid in self.w.sprawy:
+            prev = None
+            for d_ in self.snaps(sid):
+                b = self.blokada(sid, d_)
+                sal = max(self.w.saldo_rano(sid, d_), D(0))
+                if (b, sal) == prev:
+                    continue
+                prev = (b, sal)
+                if b <= 0:
+                    continue
+                if sal == 0:
+                    potrzebny = None   # infinite – no cost margin explains it
+                else:
+                    potrzebny = float((b / sal - 1) * 100)
+                out.append(dict(sprawa=sid, data=W.pl(d_), blokada=b, zaleglosc=sal, margines=potrzebny,
+                                niezmiennik=potrzebny is None or potrzebny > 100))
+        self.gran = out
+        return out
+
     # --- zamknięcie: stan końcowy
     def zamknij(self, co, sid, data, fakt, H, test, rozstrzygnie, przepis):
         stany = [h[1] for h in H]
@@ -266,6 +291,7 @@ class Badanie:
             self.przyrosty()
             self.nadmiar_po_wiedzy()
             self.asymetria()
+            self.granice()
             stan = [(x["co"], x["sprawa"], x["data"], x["stan"]) for x in self.wyniki]
             if stan == poprzedni:
                 self.rundy = i
@@ -300,6 +326,14 @@ def raport(b):
             L.append(f"| {a['sprawa']} | {a['stany']} | {a['powyzej']} | {a['ponizej']} | {a['p']:.4f} | {a['kierunek']} |")
         L += ["", "Random errors go both ways. One-directional deviations point to a systematic cause "
               "(e.g. a formula that ignores payments). Intent cannot be read from numbers and is not needed for a complaint.", ""]
+    if getattr(b, "gran", None):
+        L += ["## Boundary patterns – margin the other side would need", "",
+              "| Case | From | Freeze | Arrears | Cost margin needed to explain it | Invariant to cost assumption |", "|---|---|---|---|---|---|"]
+        for g in b.gran:
+            m = "none possible (arrears = 0)" if g["margines"] is None else f"{g['margines']:.0f}%"
+            L.append(f"| {g['sprawa']} | {g['data']} | {W.zl(g['blokada'])} | {W.zl(g['zaleglosc'])} | {m} | {'YES' if g['niezmiennik'] else 'no'} |")
+        L += ["", "A finding is invariant when no realistic cost assumption (up to 100% of arrears) can explain it. "
+              "Arrears = 0 means any percentage of zero is zero.", ""]
     ile = defaultdict(int)
     for x in w:
         ile[x["stan"]] += 1

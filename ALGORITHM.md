@@ -47,6 +47,7 @@ Status: design, 2026-12-08. Parts already implemented are marked in [ROADMAP.md]
    - For every case the engine counts in which direction the freezes deviate from arrears + costs, using distinct states only (a freeze that persists across snapshots counts once).
    - Random errors go both ways; one-directional deviations point to a systematic cause. Sign test (binomial, two-sided), per case and for all cases together.
    - The result is a statistical FACT. It never becomes a claim of intent: intent cannot be read from numbers, and a complaint does not need it.
+4c. **Boundary patterns – required margin (implemented).** For every distinct freeze state the engine computes the cost margin (as % of arrears) the other side would need to explain it. Arrears = 0 means no margin can explain it: the finding is invariant to the cost assumption. Margins above 100% are also treated as invariant.
 5. **Scenarios.** For every unknown (no settlement statement, no delivery date) the engine computes all variants. Only what holds in every variant goes into the report ("robust"). The rest is described as depending on the missing document.
 6. **Output**: YES / NO / NO DATA questions, with FACT, THESIS, provision and missing evidence under each.
 

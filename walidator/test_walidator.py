@@ -104,6 +104,8 @@ def test_asymetria():
     w = W.Walidator(cfg, s, z, W.d("2026-03-31")); w.run()
     a = B.Badanie(w).asymetria()
     assert a and a[0]["powyzej"] == 3 and a[0]["ponizej"] == 0 and a[0]["kierunek"] == "against the debtor", a
+    g = B.Badanie(w).granice()
+    assert [round(x["margines"]) for x in g] == [80, 70, 67] and not any(x["niezmiennik"] for x in g), g
 
 
 def test_r4_r6():
