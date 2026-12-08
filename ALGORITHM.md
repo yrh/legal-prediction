@@ -87,6 +87,9 @@ Protection against base poisoning:
 - extreme values are discarded (median, not mean),
 - accepted contributions are randomly re-checked.
 
+## 4e. What enriches the RAG base
+Only a query whose result the user **confirms** enriches the RAG base, and only as an anonymised (fact pattern → provision) pair. Nothing else is stored: no case data, no names, no amounts, no dates. Purpose: transparency and anonymisation, nothing more.
+
 ## 5. Distributed computation – design only
 
 - Each user computes locally, on their CPU, optionally on CUDA.
