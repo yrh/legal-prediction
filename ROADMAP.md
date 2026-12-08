@@ -33,6 +33,9 @@ Legend: ✅ done (in code, tested) · 🟡 partly done · ⬜ design only / not 
 - ⬜ Distributed aggregation of signals, reputation, Sybil protection
 - ⬜ Daily cycle: law updates, re-scan, hypotheses, predictions checked by later data
 
+## Phase 3a – Integration
+- ✅ Local MCP server (stdio): scan, investigate, fallibility, lawyer_report, intervention_draft, anonymize
+
 ## Phase 4 – Native application
 - 🟡 C++20 core (CMake): calendar ported (Art. 111 § 1, Art. 115 KC), 1:1 test against Python on 5,844 days; built in CI on Linux and Windows (MSVC). Rules engine not ported yet
 - ⬜ Windows: MSI installer · Linux: sources + .deb/.rpm (no WSL, no snap)

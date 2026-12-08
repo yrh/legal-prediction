@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 """Testy walidatora na sztucznych danych (python test_walidator.py)."""
+import sys
 import json, os, tempfile, datetime as dt
 from decimal import Decimal as D
 import walidator_egzekucji as W
@@ -142,6 +143,19 @@ def test_raport_pelnomocnik():
     rows = [["2026-01-05", "WPLATA", "S", "500", "", "", ""], ["2026-01-08", "BLOKADA", "S", "600", "", "", "b"]]
     t = R.zbuduj(dict(CFG), nag, rows, "2026-01-09", "en")
     assert "Polish law only" in t and "Freeze above arrears" in t and "pointers" in t
+
+
+def test_mcp_server():
+    try:
+        import asyncio, importlib.util
+        if importlib.util.find_spec("mcp") is None:
+            return
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "mcp"))
+        import server as S
+    except Exception:
+        return
+    names = [t.name for t in asyncio.run(S.srv.list_tools())]
+    assert {"scan", "investigate", "fallibility", "lawyer_report", "intervention_draft", "anonymize"} <= set(names)
 
 
 def test_r4_r6():

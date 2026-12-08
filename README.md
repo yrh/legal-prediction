@@ -65,6 +65,27 @@ Or with Docker: `docker build -t legal-prediction . && docker run --rm legal-pre
 
 Your own data: copy `przyklad/` to a separate folder. **Never commit your own data.** To share your case with others, anonymise it first: `python walidator/anonimizuj.py --sprawy my/sprawy.json --zdarzenia my/zdarzenia.csv --dokumenty my/dokumenty.csv --wyjscie anon/`, then add only `anon/` to `spolecznosc/sprawy/`.
 
+## MCP (use it from Claude)
+
+The tool runs as a local MCP server, so Claude (Claude Desktop or Claude Code) can call it on files on your computer. The server is local (stdio) and makes no network calls; your case data stays on your machine.
+
+Tools: `scan`, `investigate`, `fallibility`, `lawyer_report` (en|pl), `intervention_draft`, `anonymize`.
+
+Claude Desktop – add to `claude_desktop_config.json`:
+```json
+{
+  "mcpServers": {
+    "legal-prediction": {
+      "command": "python",
+      "args": ["/path/to/legal-prediction/mcp/server.py"]
+    }
+  }
+}
+```
+Claude Code: `claude mcp add legal-prediction -- python /path/to/legal-prediction/mcp/server.py`
+
+Then ask Claude e.g.: *"Run lawyer_report on ~/case/sprawy.json and ~/case/zdarzenia.csv in Polish."*
+
 ## Helping calibration
 
 ```
