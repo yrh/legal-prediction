@@ -29,7 +29,7 @@ Projekt jest otwarty, więc ograniczenia są tylko takie, które da się uzasadn
 | Koszty komornicze | Narzędzie przyjmuje bufor 10% (art. 27 UKK). Faktyczne koszty zna tylko karta rozliczeniowa. |
 | Dane wejściowe | Wynik jest tak dobry, jak dane wpisane przez użytkownika. Błąd w wyciągu oznacza błąd w wyniku. |
 | Zakres | Na razie tylko egzekucja komornicza (alimenty). Prawo cywilne i karne to plan, a każdy dział to osobny, duży projekt. |
-| Program C++ | Plan. Dziś istnieje tylko prototyp w Pythonie. |
+| Program C++ | Zaczęty: przeniesiony jest tylko kalendarz terminów, test 1:1 z Pythonem na 5 844 dniach, budowanie na Linuksie i Windowsie w CI. Reguły i instalatory to wciąż plan. |
 
 ## Ograniczenia, które zostają (z uzasadnieniem)
 - **Brak danych osobowych w repozytorium**: ochrona ludzi, RODO.

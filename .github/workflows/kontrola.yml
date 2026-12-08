@@ -6,17 +6,30 @@ on:
 permissions:
   contents: read
 jobs:
-  kontrola:
+  python:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install scipy
+      - run: pip install -r requirements.txt
+      - name: Testy (pytest)
+        run: python -m pytest -q
       - name: K1–K5 (prywatność, wstrzyknięcia, schemat, kod, stabilność)
         run: python bezpieczenstwo/kontrola.py
       - name: Walidacja wkładów RAG (W1–W5, źródło ELI)
+        run: python bezpieczenstwo/walidacja_rag.py
+  cpp:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Budowanie C++20 (CMake)
         run: |
-          pip install pypdf numpy
-          python bezpieczenstwo/walidacja_rag.py
+          cmake -S cpp -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --config Release
+      - name: Test 1:1 z prototypem Pythona
+        run: ctest --test-dir build -C Release --output-on-failure

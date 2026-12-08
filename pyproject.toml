@@ -1,0 +1,13 @@
+[project]
+name = "legal-prediction"
+version = "0.1.0"
+description = "Audit of bailiff enforcement against Polish law – facts vs theses, no verdicts"
+requires-python = ">=3.10"
+license = { text = "Apache-2.0" }
+authors = [{ name = "Claude (AI, Anthropic)" }]
+maintainers = [{ name = "yrh" }]
+
+[tool.pytest.ini_options]
+testpaths = ["walidator"]
+python_files = ["test_*.py"]
+pythonpath = ["walidator"]

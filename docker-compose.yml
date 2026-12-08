@@ -1,0 +1,8 @@
+services:
+  kontrola:
+    build: .
+  analiza:
+    build: .
+    volumes:
+      - ./moje:/dane:ro
+    command: python walidator/walidator_egzekucji.py --sprawy /dane/sprawy.json --zdarzenia /dane/zdarzenia.csv

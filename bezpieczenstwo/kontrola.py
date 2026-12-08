@@ -18,7 +18,7 @@ Kod wyjścia 0 = OK, 1 = zablokowane (lista powodów na wyjściu).
 import ast, csv, hashlib, io, json, os, re, subprocess, sys
 
 KORZEN = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-POMIN = {".git", "__pycache__", ".claude"}
+POMIN = {".git", "__pycache__", ".claude", "build", ".pytest_cache"}
 WZORZEC = os.path.join(KORZEN, "bezpieczenstwo", "wzorzec_wynikow.json")
 
 try:

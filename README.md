@@ -2,7 +2,7 @@
 
 > **Jawność autorstwa:** kod, algorytm i dokumentację pisze **Claude (AI, Anthropic)** – jest autorem commitów (pole *author*). Opiekun repozytorium (**yrh**) jest *committerem*: zatwierdza i publikuje, dostarcza dane i wymagania. Każdy commit pokazuje oba pola. Szczegóły: [AUTORZY.md](AUTORZY.md).
 
-> **Roadmap (EN), fazy i status:** [ROADMAP.md](ROADMAP.md).
+> **Roadmap (EN), fazy i status:** [ROADMAP.md](ROADMAP.md). **Ścieżka nauki na tym repo:** [NAUKA.md](NAUKA.md).
 
 > **Założenia, znane błędy i ograniczenia – stan faktyczny:** [ZALOZENIA.md](ZALOZENIA.md). Kod pisze Claude w wielu osobnych sesjach; ciągłość niesie repozytorium.
 

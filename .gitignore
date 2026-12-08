@@ -1,2 +1,4 @@
 __pycache__/
 .claude/settings.local.json
+cpp/build/
+.pytest_cache/

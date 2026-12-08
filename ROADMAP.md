@@ -13,6 +13,7 @@ Legend: ✅ done (in code, tested) · 🟡 partly done · ⬜ design only / not 
 - ⬜ More real cases from other people (validation beyond one case)
 
 ## Phase 2 – Security and transparency
+- ✅ pytest, pyproject, Docker definition (image not yet built in CI)
 - ✅ K1–K5 checks on every change in CI (privacy, injection, schema, unsafe code, result stability)
 - ✅ Public log of every change in results vs previous snapshot
 - ✅ RAG knowledge base: quarantine + validation W1–W5 against the official ELI text
@@ -26,7 +27,7 @@ Legend: ✅ done (in code, tested) · 🟡 partly done · ⬜ design only / not 
 - ⬜ Daily cycle: law updates, re-scan, hypotheses, predictions checked by later data
 
 ## Phase 4 – Native application
-- ⬜ C++20 core (CMake), 1:1 tests against the Python prototype
+- 🟡 C++20 core (CMake): calendar ported (Art. 111 § 1, Art. 115 KC), 1:1 test against Python on 5,844 days; built in CI on Linux and Windows (MSVC). Rules engine not ported yet
 - ⬜ Windows: MSI installer · Linux: sources + .deb/.rpm (no WSL, no snap)
 
 ## Phase 5 – Further law areas (each only after the previous one is exhausted)
