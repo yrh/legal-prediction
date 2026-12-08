@@ -1,6 +1,6 @@
 # legal-prediction – bailiff enforcement audit (Poland only)
 
-> ⚠️ **Jurisdiction: Polish law only.** This tool applies only to enforcement proceedings in **Poland** under Polish law (Code of Civil Procedure – KPC, Civil Code – KC, Act on Court Bailiffs – UKomS, Act on Bailiff Costs – UKK). Deadlines, public holidays, cost rules and provisions are Polish. **Do not use it for any other country** – results would be wrong. It is not legal advice.
+> ⚠️ **Jurisdiction: this version contains Polish law only.** The method (fact vs thesis, boundary scan, asymmetry, fallibility check) is the same for any country, but the rules, deadlines, public holidays, cost rules and provisions shipped here are **Polish** (KPC, KC, UKomS, UKK) and serve as development material for the algorithm. **Do not use this version for another country** – results would be wrong. Other jurisdictions need their own rule set. Not legal advice.
 
 > **Transparent authorship:** the code, algorithm and documentation are written by **Claude (AI, Anthropic)**, who is the commit *author*. The maintainer (**yrh**) is the *committer*: provides data and requirements, verifies and approves. Every commit shows both fields. Details: [AUTHORS.md](AUTHORS.md).
 

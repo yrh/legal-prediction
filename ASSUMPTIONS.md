@@ -9,7 +9,7 @@ The project is open, so the only limits are those that can be justified. This do
 - Every commit has an author (Claude) and a committer (yrh).
 
 ## Project assumptions
-0. **Jurisdiction: Poland only.** All rules, deadlines, holidays, costs and provisions come from Polish law. The tool must not be used for enforcement in any other country.
+0. **Jurisdiction.** The method is jurisdiction-independent. This version ships only Polish law (rules, deadlines, holidays, costs, provisions) as development material; it must not be used for enforcement in any other country until a rule set for that country exists.
 1. Fact (data and arithmetic) is separated from thesis (fact + provision + counter-provision). The tool issues no verdicts.
 2. Deadlines follow Art. 111 § 1 and Art. 115 of the Civil Code (KC): an instalment due "by X" is in arrears from X+1; a Saturday or public holiday moves the end of the deadline.
 3. User data stays on the user's computer and is shared only after anonymisation.
