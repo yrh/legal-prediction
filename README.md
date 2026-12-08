@@ -2,6 +2,8 @@
 
 > ⚠️ **Jurisdiction: this version contains Polish law only.** The method (fact vs thesis, boundary scan, asymmetry, fallibility check) is the same for any country, but the rules, deadlines, public holidays, cost rules and provisions shipped here are **Polish** (KPC, KC, UKomS, UKK) and serve as development material for the algorithm. **Do not use this version for another country** – results would be wrong. Other jurisdictions need their own rule set. Not legal advice.
 
+> **AI assistant: Claude only.** This project is built, tested and maintained only with Claude (Anthropic). Other AI assistants are not supported and not tested – use them at your own risk.
+
 > **Transparent authorship:** the code, algorithm and documentation are written by **Claude (AI, Anthropic)**, who is the commit *author*. The maintainer (**yrh**) is the *committer*: provides data and requirements, verifies and approves. Every commit shows both fields. Details: [AUTHORS.md](AUTHORS.md).
 
 > **Roadmap with honest status:** [ROADMAP.md](ROADMAP.md) · **Assumptions, known errors and limits:** [ASSUMPTIONS.md](ASSUMPTIONS.md) · **Learning path on this repo:** [LEARNING.md](LEARNING.md)
@@ -37,6 +39,7 @@ Folder and file names are Polish legal/technical terms (see the glossary below).
 | `walidator/razem.py` | several cases as one debt (e.g. two children, two deadlines) |
 | `walidator/zaleznosci_dok.py` | dependencies from documents: reply in only some cases, authority address, communication channel (prediction), knowledge date, 3% rate, "arrears" on a day with none, instalments added before the deadline |
 | `walidator/badanie.py` | "pursue the result" mode: investigates every anomaly – proposes innocent hypotheses (costs, other case, deadline per Art. 115 KC) and tries to rule them out; Student's t-test (SciPy; cross-checked in GNU Octave when installed). End state: CONFIRMED / EXPLAINED / OPEN (with the document that would settle it) |
+| `walidator/raport_pelnomocnik.py` | first-pass report for a legal representative (`--lang en|pl`): ranked list of what to look at first, status CONFIRMED IN DATA / PROBABLE / OPEN, enforcement provisions plus civil and criminal provisions as pointers to examine (never findings), boundary patterns, asymmetry and the documents that would settle open points |
 | `walidator/omylnosc.py` | fallibility mechanism: removes every input row in turn and varies every assumption (cost buffer, Art. 115 KC shift, knowledge date); each finding gets a class ROBUST / ROW-DEPENDENT / ASSUMPTION; recorded analysis errors (`bledy_analizy.json`) are propagated and every changed finding is listed |
 | `walidator/interwencja.py` | intervention draft: when invariant boundary patterns are found, writes a DRAFT request (in Polish, for the authority) to limit the freeze to the amount due – facts and provisions only, no claim of intent; never sent automatically |
 | `walidator/anonimizuj.py` | anonymises your data (cases → S1, S2; dates shifted by a multiple of 28 years; amounts × random integer; descriptions and addresses removed) – all rule results stay identical |

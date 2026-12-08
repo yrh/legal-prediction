@@ -128,12 +128,20 @@ def test_omylnosc():
     cfg = dict(CFG); cfg["data_wiedzy"] = "2026-01-07"
     bu, bp, zw, pw, zz, pz = O.analiza(cfg, nag, rows, "2026-01-09")
     assert any(k[0] == "R2" for k in bu)
-    assert all(zw.get(k) for k in bu if k[0] == "R2")          # R2 depends on the freeze row
+    assert not any(zw.get(k) for k in bu if k[0] == "R2")      # own evidence row is not counted as fragility
     cfg["data_wiedzy"] = "2026-01-20"                          # no snapshot after knowledge date
     _, p = O.policz(cfg, nag, rows, "2026-01-25")
     assert p["Czy po dacie wiedzy komornika zajęcia ograniczono?"] == "BRAK DANYCH", p
     c2, r2 = O.zastosuj_bledy(cfg, nag, rows, [{"typ": "wiersz", "data": "2026-01-08", "typ_zdarzenia": "BLOKADA", "sprawa": "S", "poprawka": None}])
     assert len(r2) == 1
+
+
+def test_raport_pelnomocnik():
+    import raport_pelnomocnik as R
+    nag = ["data", "typ", "sprawa", "kwota", "opis", "zrodlo", "klucz"]
+    rows = [["2026-01-05", "WPLATA", "S", "500", "", "", ""], ["2026-01-08", "BLOKADA", "S", "600", "", "", "b"]]
+    t = R.zbuduj(dict(CFG), nag, rows, "2026-01-09", "en")
+    assert "Polish law only" in t and "Freeze above arrears" in t and "pointers" in t
 
 
 def test_r4_r6():

@@ -15,7 +15,8 @@ Three parts:
 
 Every finding gets a fragility class:
   ROBUST         – survives every single-row removal and every assumption variant
-  ROW-DEPENDENT  – hinges on specific rows (listed) – verify those rows against documents first
+  ROW-DEPENDENT  – hinges on OTHER rows (listed) – verify those rows against documents first
+                   (a finding's own evidence row is not counted: every finding needs its own evidence)
   ASSUMPTION     – changes under at least one assumption variant (listed)
 
 Usage:
@@ -80,7 +81,12 @@ def analiza(cfg, naglowek, wiersze, dzis):
         if not row or (row[0] or "").lstrip().startswith("#"):
             continue
         u, p = policz(cfg, naglowek, wiersze[:i] + wiersze[i + 1:], dzis)
+        d_ = dict(zip(naglowek, row))
+        own_date = ".".join(reversed((d_.get("data") or "").split("-")))
         for k in baza_u - u:
+            # a finding always depends on its own evidence row (same date, same case) – that is not fragility
+            if k[2] == own_date and k[3] == d_.get("sprawa"):
+                continue
             zal_wiersz[k].append(opis_wiersza(naglowek, row))
         for q, a in baza_p.items():
             if p.get(q) != a:
