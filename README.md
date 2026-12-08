@@ -2,6 +2,8 @@
 
 > **Jawność autorstwa:** kod, algorytm i dokumentację pisze **Claude (AI, Anthropic)** – jest autorem commitów (pole *author*). Opiekun repozytorium (**yrh**) jest *committerem*: zatwierdza i publikuje, dostarcza dane i wymagania. Każdy commit pokazuje oba pola. Szczegóły: [AUTORZY.md](AUTORZY.md).
 
+> **Dane są anonimizowane. Każdy ma prawo zmienić zależności. Każda zmiana przechodzi automatyczną kontrolę bezpieczeństwa:** prywatność, wstrzyknięcia, schemat danych, niebezpieczny kod i stabilność wyników. Kod, który próbuje cokolwiek wstrzyknąć albo destabilizować wyniki, nie wchodzi. Szczegóły: [BEZPIECZENSTWO.md](BEZPIECZENSTWO.md).
+
 > **Projekt rozproszony:** nie ma centralnego serwera ani centralnej bazy spraw. Każdy uczestnik liczy u siebie (CPU, opcjonalnie CUDA), dane sprawy nie opuszczają jego komputera, a do wspólnej puli trafiają tylko anonimowe, podpisane sygnały. Kalibracja, baza RAG i współautorstwo powstają z wkładu wielu uczestników po przejściu bramek jakości ([ALGORYTM.md](ALGORYTM.md), pkt 4, 5, 5a).
 
 Otwarte narzędzie do wykrywania anomalii w egzekucji komorniczej (na początek: alimenty), które z czasem ma prowadzić do prawniczego konsensusu budowanego przez użytkowników.

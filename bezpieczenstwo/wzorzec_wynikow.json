@@ -1,0 +1,311 @@
+{
+ "sha256": "bc0d9893031b217f15170c0c8e8653ee6ba5627a9263d61211308535186cdcff",
+ "wyniki": {
+  "pytania": [
+   [
+    "Sprawa A: czy była nadpłata?",
+    "TAK"
+   ],
+   [
+    "Sprawa A: czy wpływy ponad ratę (do 1 261,20 zł) mogły leżeć w kancelarii ponad 30 dni?",
+    "SPRAWDŹ R1"
+   ],
+   [
+    "Sprawa A: czy opłata 10% mogła zostać naliczona od kwot ponad zaległość?",
+    "TAK"
+   ],
+   [
+    "Sprawa B: czy była nadpłata?",
+    "TAK"
+   ],
+   [
+    "Sprawa B: czy wpływy ponad ratę (do 1 382,40 zł) mogły leżeć w kancelarii ponad 30 dni?",
+    "BRAK DANYCH"
+   ],
+   [
+    "Sprawa B: czy opłata 10% mogła zostać naliczona od kwot ponad zaległość?",
+    "TAK"
+   ],
+   [
+    "Czy zajęcia dokonano, zanim jakakolwiek rata była wymagalna?",
+    "TAK"
+   ],
+   [
+    "Czy blokady przekraczały zaległość z kosztami?",
+    "TAK"
+   ],
+   [
+    "Czy pobierano pieniądze przy braku zaległej raty?",
+    "TAK"
+   ],
+   [
+    "Czy ratę pokrytą Twoją wpłatą mimo to pobrano?",
+    "TAK"
+   ],
+   [
+    "Czy po dacie wiedzy komornika zajęcia ograniczono?",
+    "NIE"
+   ],
+   [
+    "Czy wiadomo, kiedy pieniądze trafiły do wierzyciela?",
+    "NIE – BRAK DANYCH"
+   ]
+  ],
+  "ustalenia": [
+   [
+    "R1",
+    "NARUSZENIE",
+    "14.03.2026",
+    "Sprawa A"
+   ],
+   [
+    "R1",
+    "NARUSZENIE",
+    "05.04.2026",
+    "Sprawa A"
+   ],
+   [
+    "R1",
+    "NARUSZENIE",
+    "05.04.2026",
+    "Sprawa A"
+   ],
+   [
+    "R1",
+    "NARUSZENIE",
+    "08.04.2026",
+    "Sprawa A"
+   ],
+   [
+    "R1",
+    "NARUSZENIE",
+    "08.04.2026",
+    "Sprawa A"
+   ],
+   [
+    "R1",
+    "NARUSZENIE",
+    "04.05.2026",
+    "Sprawa A"
+   ],
+   [
+    "R1",
+    "NARUSZENIE",
+    "06.06.2026",
+    "Sprawa A"
+   ],
+   [
+    "R1",
+    "NARUSZENIE",
+    "07.07.2026",
+    "Sprawa A"
+   ],
+   [
+    "R1",
+    "NARUSZENIE",
+    "06.08.2026",
+    "Sprawa A"
+   ],
+   [
+    "R1",
+    "BRAK_DANYCH",
+    "25.03.2026–16.07.2026",
+    "Sprawa B"
+   ],
+   [
+    "R2",
+    "DO_OCENY",
+    "09.05.2026",
+    "Sprawa A"
+   ],
+   [
+    "R2",
+    "DO_OCENY",
+    "19.05.2026",
+    "Sprawa B"
+   ],
+   [
+    "R2",
+    "DO_OCENY",
+    "09.06.2026",
+    "Sprawa A"
+   ],
+   [
+    "R2",
+    "DO_OCENY",
+    "19.06.2026",
+    "Sprawa B"
+   ],
+   [
+    "R2",
+    "DO_OCENY",
+    "09.07.2026",
+    "Sprawa A"
+   ],
+   [
+    "R2",
+    "DO_OCENY",
+    "19.07.2026",
+    "Sprawa B"
+   ],
+   [
+    "R2",
+    "DO_OCENY",
+    "09.09.2026",
+    "Sprawa A"
+   ],
+   [
+    "R7",
+    "DO_OCENY",
+    "09.09.2026",
+    "Sprawa A"
+   ],
+   [
+    "R2",
+    "DO_OCENY",
+    "19.09.2026",
+    "Sprawa B"
+   ],
+   [
+    "R7",
+    "DO_OCENY",
+    "19.09.2026",
+    "Sprawa B"
+   ],
+   [
+    "R3",
+    "DO_OCENY",
+    "25.03.2026",
+    "Sprawa B"
+   ],
+   [
+    "R3",
+    "DO_OCENY",
+    "08.04.2026",
+    "Sprawa A"
+   ],
+   [
+    "R3",
+    "DO_OCENY",
+    "19.04.2026",
+    "Sprawa B"
+   ],
+   [
+    "R4",
+    "DO_OCENY",
+    "20.03.2026",
+    "Sprawa B"
+   ],
+   [
+    "R6",
+    "DO_OCENY",
+    "12.03.2026",
+    "Sprawa A"
+   ],
+   [
+    "R5",
+    "OK",
+    "12.03.2026",
+    "Sprawa A"
+   ],
+   [
+    "R5",
+    "OK",
+    "12.03.2026",
+    "Sprawa A"
+   ],
+   [
+    "R5",
+    "OK",
+    "12.03.2026",
+    "Sprawa A"
+   ],
+   [
+    "R5",
+    "DO_OCENY",
+    "20.03.2026",
+    "Sprawa B"
+   ],
+   [
+    "R5",
+    "DO_OCENY",
+    "09.05.2026",
+    "Sprawa A"
+   ],
+   [
+    "R5",
+    "DO_OCENY",
+    "19.05.2026",
+    "Sprawa B"
+   ],
+   [
+    "R8",
+    "DO_OCENY",
+    "05.04.2026",
+    "Sprawa A"
+   ],
+   [
+    "R8",
+    "DO_OCENY",
+    "15.04.2026",
+    "Sprawa B"
+   ],
+   [
+    "R8",
+    "OK",
+    "04.05.2026",
+    "Sprawa A"
+   ],
+   [
+    "R8",
+    "OK",
+    "04.05.2026",
+    "Sprawa B"
+   ],
+   [
+    "R8",
+    "OK",
+    "06.06.2026",
+    "Sprawa A"
+   ],
+   [
+    "R8",
+    "OK",
+    "14.06.2026",
+    "Sprawa B"
+   ],
+   [
+    "R8",
+    "OK",
+    "07.07.2026",
+    "Sprawa A"
+   ],
+   [
+    "R8",
+    "OK",
+    "16.07.2026",
+    "Sprawa B"
+   ],
+   [
+    "R8",
+    "OK",
+    "06.08.2026",
+    "Sprawa A"
+   ]
+  ],
+  "watki": [
+   "A1",
+   "A1",
+   "A1",
+   "A1",
+   "A1",
+   "A1",
+   "A3",
+   "A3",
+   "A6",
+   "A6",
+   "A6",
+   "A6"
+  ]
+ }
+}

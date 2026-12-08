@@ -1,5 +1,7 @@
 # Jak współtworzyć
 
+Każdy ma prawo zmienić zależności, ale każda zmiana wchodzi przez pull request i musi przejść `python bezpieczenstwo/kontrola.py` (uruchamia się sama w GitHub Actions). Zasady: [BEZPIECZENSTWO.md](BEZPIECZENSTWO.md).
+
 ## 1. Oceny (najprostsze)
 Uruchom `rag_prawo.py szukaj`, oceń wskazania (`ocen … trafne|nietrafne --wynik skuteczne|nieskuteczne|nieznany`), wyeksportuj (`eksport`) i dodaj plik do katalogu `spolecznosc/` przez pull request. Nazwa pliku: `RRRR-MM_losowy-identyfikator.jsonl`.
 
