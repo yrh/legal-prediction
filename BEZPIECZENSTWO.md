@@ -16,7 +16,17 @@
 
 Celem K5 jest to, żeby żadna zmiana nie przestawiła wyników po cichu. Jeśli zmiana świadomie zmienia wyniki, autor aktualizuje wzorzec (`python bezpieczenstwo/kontrola.py --wzorzec-aktualizuj`) w tym samym PR. Różnicę widać wtedy w przeglądzie.
 
-4. **Wkłady do wspólnej puli** (sygnały, fragmenty RAG) przechodzą dodatkowe bramki z [ALGORYTM.md](ALGORYTM.md), pkt 4:
+4. **Baza RAG – jedna zasada: każdy może wgrać, do systemu wchodzi tylko to, co przejdzie walidację.**
+   Wkład trafia do `spolecznosc/rag_kwarantanna/`, a `bezpieczenstwo/walidacja_rag.py` sprawdza go automatycznie przy każdym PR:
+   - W1 schemat,
+   - W2 prywatność i wstrzyknięcia,
+   - W3 zgodność ≥ 97% z tekstem z API Sejmu (ELI),
+   - W4 brak sprzeczności z bazą,
+   - W5 trafność na pytaniach kontrolnych nie spada.
+
+   Wynik: PRZYJĘTY, ODRZUCONY albo OCZEKUJE (gdy brak dostępu do źródła; nic wtedy nie wchodzi). Analiza Claude'a w PR jest dodatkowa i nie zastępuje walidacji.
+
+5. **Wkłady do wspólnej puli** (sygnały, fragmenty RAG) przechodzą dodatkowe bramki z [ALGORYTM.md](ALGORYTM.md), pkt 4:
    - kwarantannę,
    - porównanie z oficjalnym tekstem przepisu,
    - pytania-pułapki,

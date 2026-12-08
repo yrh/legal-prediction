@@ -16,3 +16,7 @@ jobs:
       - run: pip install scipy
       - name: K1–K5 (prywatność, wstrzyknięcia, schemat, kod, stabilność)
         run: python bezpieczenstwo/kontrola.py
+      - name: Walidacja wkładów RAG (W1–W5, źródło ELI)
+        run: |
+          pip install pypdf numpy
+          python bezpieczenstwo/walidacja_rag.py

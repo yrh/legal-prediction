@@ -4,6 +4,8 @@
 
 > **Dane są anonimizowane. Każdy ma prawo zmienić zależności. Każda zmiana przechodzi automatyczną kontrolę bezpieczeństwa:** prywatność, wstrzyknięcia, schemat danych, niebezpieczny kod i stabilność wyników. Kod, który próbuje cokolwiek wstrzyknąć albo destabilizować wyniki, nie wchodzi. Szczegóły: [BEZPIECZENSTWO.md](BEZPIECZENSTWO.md).
 
+> **Baza RAG – jedna zasada:** każdy może wgrać fragment przepisu (`spolecznosc/rag_kwarantanna/`), ale do systemu wchodzi tylko to, co przejdzie walidację: zgodność z oficjalnym tekstem z API Sejmu, brak wstrzyknięć i danych osobowych, brak sprzeczności z bazą, brak spadku trafności.
+
 > **Projekt rozproszony:** nie ma centralnego serwera ani centralnej bazy spraw. Każdy uczestnik liczy u siebie (CPU, opcjonalnie CUDA), dane sprawy nie opuszczają jego komputera, a do wspólnej puli trafiają tylko anonimowe, podpisane sygnały. Kalibracja, baza RAG i współautorstwo powstają z wkładu wielu uczestników po przejściu bramek jakości ([ALGORYTM.md](ALGORYTM.md), pkt 4, 5, 5a).
 
 Otwarte narzędzie do wykrywania anomalii w egzekucji komorniczej (na początek: alimenty), które z czasem ma prowadzić do prawniczego konsensusu budowanego przez użytkowników.
