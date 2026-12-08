@@ -60,6 +60,7 @@ Status: design, 2026-12-08. Parts already implemented are marked in [ROADMAP.md]
 
 4g. **Daily self-check (implemented, `walidator/samokontrola.py`).** Runs once a day: GitHub Actions on the example data (badge in README), and the user's private scheduled task on his own data.
    - Dependency analysis: for every finding – the input rows, assumptions and scenarios it depends on; for every row – how many findings hang on it (rows to verify first).
+   - Deeper dependencies (the ones a person rarely lists by hand): pairs of rows that remove a finding robust to any single error; scenario values that remove a finding in every combination; whether splitting shared transfers between cases removes findings or only moves them from one case to the other.
    - Automatic checks: S1 determinism, S2 status guard (no CONFIRMED without a finding robust in everything), S3 errata lint (no provision recorded as wrong), S4 no intent claims, S5 disclaimer (only an aid + Polish law only) in every report, S6 data integrity, S7 reproducibility against the previous run.
    - Learning from its own errors: every FAIL is recorded in `bledy_auto.json` (ACTIVE); when it clears it becomes RESOLVED and stays in the history.
    - Safety rule that removes the need for human approval: **an automatically detected error can only make the output more cautious, never stronger.** While an error is ACTIVE, the lawyer report shows every CONFIRMED point as PROBABLE and says why. An auto-error never adds a finding, never raises a status and never changes input data.

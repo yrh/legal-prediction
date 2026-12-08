@@ -268,6 +268,7 @@ def test_samokontrola():
     r = SK.sprawdz(sp, zd, "2026-12-08")
     assert all(not v for v in r["wyn"].values()), r["wyn"]          # example data: every check passes
     assert r["ustalenia"] and all("scenariusze" in x for x in r["ustalenia"])
+    assert set(r["glebokie"]) == {"pary", "zabojcy", "podzial"} and r["glebokie"]["podzial"]
     # register: FAIL -> ACTIVE, later PASS -> RESOLVED; never removed
     rej, nowe = SK.aktualizuj_rejestr([], {"S4": ["x: 'celowo'"]}, "2026-12-08")
     assert len(nowe) == 1 and rej[0]["stan"] == "ACTIVE"

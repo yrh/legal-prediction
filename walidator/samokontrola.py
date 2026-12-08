@@ -15,7 +15,9 @@ so the history shows what was learned).
 
 Parts
   1. Dependency analysis – for every finding: the input rows, assumptions and scenarios it depends on;
-     for every input row: how many findings hang on it (rows to verify first = single points of failure).
+     for every input row: how many findings hang on it (rows to verify first = single points of failure);
+     deeper: pairs of rows that remove findings robust to any single error, scenario values that always
+     remove a finding, and whether splitting shared transfers between cases removes findings or only moves them.
   2. Automatic checks S1–S7 (each PASS / FAIL):
      S1 determinism        – two identical runs give identical findings and answers
      S2 status guard       – no point is CONFIRMED without at least one finding robust in everything
@@ -103,6 +105,55 @@ def zaleznosci(cfg, nagl, wiersze, dzis, sp, zd):
     return ustalenia, hot, pyt, bp
 
 
+def glebokie(cfg, nagl, wiersze, dzis, sp, zd, ustalenia, hot):
+    """Dependencies a person would not list by hand:
+    pary     – findings that survive every single-row error but fall when TWO rows are wrong together
+               (rows taken from the dependency list; findings robust to single rows only)
+    zabojcy  – for each non-robust finding: the scenario value under which it disappears in every combination
+    podzial  – shared transfers split between cases: minimum number of findings per case and in total
+               (shows whether moving money between cases removes findings or only moves them)"""
+    import itertools
+    kand = [r for r, _ in hot]
+    idx = {O.opis_wiersza(nagl, r): i for i, r in enumerate(wiersze) if r and not (r[0] or "").lstrip().startswith("#")}
+    kand = [r for r in kand if r in idx][:14]
+    jedno = {(x["regula"], x["status"], x["data"], x["sprawa"]) for x in ustalenia if not x["wiersze"]}
+    pary = []
+    for a_, b_ in itertools.combinations(kand, 2):
+        rr = [r for i, r in enumerate(wiersze) if i not in (idx[a_], idx[b_])]
+        u, _ = O.policz(cfg, nagl, rr, dzis)
+        ubyt = sorted(k for k in jedno if k not in u)
+        if ubyt:
+            pary.append([a_, b_, [f"{k[0]} {k[2]} {k[3]}" for k in ubyt]])
+    c, s, z = W.wczytaj(sp, zd)
+    obec = defaultdict(lambda: defaultdict(int)); ile = defaultdict(int)
+    podz = defaultdict(lambda: defaultdict(list))
+    for sc in SCN.scenariusze():
+        w = SCN.SW(c, s, SCN.przydziel(z, sc.podzial), W.d(dzis), sc)
+        u = [x for x in w.run() if x["status"] in ("DO_OCENY", "NARUSZENIE")]
+        ks = {SCN.klucz(x) for x in u}
+        wym = [x.strip() for x in sc.nazwa.split(";")]
+        for v in wym:
+            ile[v] += 1
+            for k in ks:
+                obec[k][v] += 1
+        licz = defaultdict(int)
+        for x in u:
+            licz[x["sprawa"]] += 1
+        for sid in s:
+            podz[sc.podzial][sid].append(licz.get(sid, 0))
+        podz[sc.podzial]["*"].append(sum(licz.values()))
+    zab = []
+    for x in ustalenia:
+        if x["odporne"]:
+            continue
+        k = (x["regula"], x["data"], x["sprawa"])
+        z_ = [v for v in ile if obec[k][v] == 0]
+        if z_:
+            zab.append([f"{k[0]} {k[1]} {k[2]}", z_])
+    podzial = {p: {sid: min(v) for sid, v in d.items()} for p, d in podz.items()}
+    return dict(pary=pary, zabojcy=zab, podzial=podzial)
+
+
 def s6_dane(cfg, nagl, wiersze, dzis):
     bl = []
     sprawy = set(cfg.get("sprawy", {}))
@@ -176,7 +227,8 @@ def sprawdz(sp_path, zd_path, dzis, poprzedni=None, errata_path=None):
         if poprzedni.get("ustalenia_klucze") != zbior:
             s7.append("same data and date as the previous run, different findings")
     wyn["S7"] = s7
-    return dict(wyn=wyn, ustalenia=ustalenia, hot=hot, pyt=pyt, odcisk=fp, klucze=zbior)
+    gl = glebokie(cfg, nagl, wiersze, dzis, sp_path, zd_path, ustalenia, hot)
+    return dict(wyn=wyn, ustalenia=ustalenia, hot=hot, pyt=pyt, odcisk=fp, klucze=zbior, glebokie=gl)
 
 
 def aktualizuj_rejestr(rejestr, wyn, dzis):
@@ -216,6 +268,21 @@ def status_md(st):
         L += [f"| {r} | {len(v)}: {', '.join(v[:4])}{' …' if len(v) > 4 else ''} |" for r, v in st["hot"][:10]]
     else:
         L.append("No finding depends on another single row.")
+    gl = st.get("glebokie") or {}
+    if gl.get("pary"):
+        L += ["", "## Pairs of rows – findings robust to any single error that fall when two rows are wrong together", "",
+              "| Row 1 | Row 2 | Findings that fall |", "|---|---|---|"]
+        L += [f"| {a} | {b} | {', '.join(f)} |" for a, b, f in gl["pary"][:25]]
+    if gl.get("zabojcy"):
+        L += ["", "## Scenario values that remove a finding in every combination", "", "| Finding | Disappears whenever |", "|---|---|"]
+        L += [f"| {k} | {'; '.join(v)} |" for k, v in gl["zabojcy"]]
+    if gl.get("podzial"):
+        L += ["", "## Split of shared transfers between cases – minimum findings over all other assumptions", "",
+              "| Split | " + " | ".join(k for k in next(iter(gl["podzial"].values()))) + " |",
+              "|---|" + "---|" * len(next(iter(gl["podzial"].values())))]
+        L += [f"| {p} | " + " | ".join(str(v) for v in d.values()) + " |" for p, d in gl["podzial"].items()]
+        L.append("")
+        L.append("`*` = all cases together. If the total minimum stays above zero for every split, moving money between cases only moves findings, it does not remove them.")
     L += ["", "## Findings and what they depend on", "", "| Rule | Date | Case | Rows | Assumptions | Scenarios | Robust |", "|---|---|---|---|---|---|---|"]
     for x in st["ustalenia"]:
         L.append(f"| {x['regula']} | {x['data']} | {x['sprawa']} | {len(x['wiersze']) or '—'} | {'; '.join(x['zalozenia']) or '—'} | "
@@ -241,7 +308,7 @@ def main(argv=None):
               wynik="PASS" if not akt else "FAIL", aktywne=akt, nowe=len(nowe),
               rozwiazane=sum(1 for e in rej if e["stan"] == "RESOLVED"), checks=r["wyn"],
               ustalen=len(r["ustalenia"]), odpornych=sum(1 for x in r["ustalenia"] if x["odporne"]),
-              hot=r["hot"], ustalenia=r["ustalenia"], ustalenia_klucze=r["klucze"])
+              hot=r["hot"], ustalenia=r["ustalenia"], ustalenia_klucze=r["klucze"], glebokie=r["glebokie"])
     json.dump(st, open(a.status, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     open(a.out, "w", encoding="utf-8").write(status_md(st))
     print(f"self-check {st['wynik']}: active {akt}, new {len(nowe)}, findings {st['ustalen']}, robust {st['odpornych']} → {a.out}")
