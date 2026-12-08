@@ -203,7 +203,11 @@ def pref(M, teksty, rodzaj):
 def korpus():
     if not KORPUS.exists():
         sys.exit("Brak korpusu – uruchom: python rag_prawo.py ingest")
-    return [json.loads(l) for l in KORPUS.open(encoding="utf-8")]
+    out = [json.loads(l) for l in KORPUS.open(encoding="utf-8")]
+    # extra vector-only files (community provisions, error-risk notes) – data only, no rules
+    for extra in sorted(DANE.glob("korpus_*.jsonl")):
+        out += [json.loads(l) for l in extra.open(encoding="utf-8") if l.strip()]
+    return out
 
 
 def cmd_index(a, M=None):

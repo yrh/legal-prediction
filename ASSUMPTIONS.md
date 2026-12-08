@@ -33,6 +33,9 @@ The project is open, so the only limits are those that can be justified. This do
 | Docker | Image is defined but not yet built in CI. |
 | Language | Documentation is in English; code identifiers and some program output are still Polish. |
 
+## Typical attack vectors (unverified)
+The RAG base holds seven typical attack vectors (`rag/dane/korpus_ryzyka.jsonl`): known weak points the other side may use against a finding (manual data entry, split payments, cost buffer, deadline shift under Art. 115 KC, outliers, knowledge date, missing transfers). They are **unverified**: added as vectors only, they change no rule and no result. They are open for AI investigation; the maintainer's position will be added later.
+
 ## Limits that stay (and why)
 - **No personal data in the repository**: protection of people, GDPR.
 - **K1–K5 checks on every change**: protection against injection and silent result changes.
