@@ -1,5 +1,5 @@
 name: daily-self-check
-# Once a day: dependency analysis + automatic error checks S1–S7 on the example data (przyklad/).
+# Once a day: dependency analysis + automatic error checks S1–S8 on the example data (przyklad/).
 # The badge in README shows the result. Private data is never used here.
 on:
   schedule:
@@ -16,9 +16,9 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -r requirements.txt
-      - name: Self-check S1–S7 + dependency analysis
+      - name: Self-check S1–S8 + dependency analysis
         working-directory: walidator
-        run: python samokontrola.py --sprawy ../przyklad/sprawy.json --zdarzenia ../przyklad/zdarzenia.csv --dzis "$(date +%F)" --rejestr /tmp/bledy_auto.json --status /tmp/status.json --out /tmp/status_samokontroli.md
+        run: python samokontrola.py --sprawy ../przyklad/sprawy.json --zdarzenia ../przyklad/zdarzenia.csv --dzis "$(date +%F)" --rejestr /tmp/bledy_auto.json --status /tmp/status.json --out /tmp/status_samokontroli.md --wnioski /tmp/wnioski.md
       - name: Status in the job summary
         if: always()
         run: cat /tmp/status_samokontroli.md >> "$GITHUB_STEP_SUMMARY"
@@ -29,3 +29,4 @@ jobs:
           path: |
             /tmp/status_samokontroli.md
             /tmp/bledy_auto.json
+            /tmp/wnioski.md

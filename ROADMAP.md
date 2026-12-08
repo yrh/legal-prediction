@@ -10,7 +10,8 @@ Legend: ✅ done (in code, tested) · 🟡 partly done · ⬜ design only / not 
 - ✅ Anomaly investigation ("pursue the result"): innocent hypotheses, Student's t-test, GNU Octave cross-check
 - ✅ First-pass report for a legal representative (EN/PL): what to look at first, status, provisions; civil and criminal law as pointers
 - ✅ Fallibility mechanism: leave-one-out on inputs, assumption variants, propagation of recorded errors
-- ✅ Daily self-check: dependency analysis, automatic checks S1–S7, self-recorded error register (errors only lower confidence), daily status
+- ✅ Own conclusions with fact check, analysis run until exhausted (no fixed limit)
+- ✅ Daily self-check: dependency analysis, automatic checks S1–S8, self-recorded error register (errors only lower confidence), daily status
 - ✅ Intervention draft: a detected boundary pattern is never ignored – a draft request to limit the freeze is generated for the user
 - ✅ Boundary patterns: margin the other side would need; invariance to the cost assumption
 - ✅ Asymmetry rule: direction of deviations with a sign test (fact, not intent)

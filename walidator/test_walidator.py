@@ -267,6 +267,7 @@ def test_samokontrola():
     sp, zd = os.path.join(root, "sprawy.json"), os.path.join(root, "zdarzenia.csv")
     r = SK.sprawdz(sp, zd, "2026-12-08")
     assert all(not v for v in r["wyn"].values()), r["wyn"]          # example data: every check passes
+    assert set(r["wyn"]) == set(SK.CHECKS)                           # every computed check is listed in the status
     assert r["ustalenia"] and all("scenariusze" in x for x in r["ustalenia"])
     assert set(r["glebokie"]) == {"pary", "zabojcy", "podzial"} and r["glebokie"]["podzial"]
     # register: FAIL -> ACTIVE, later PASS -> RESOLVED; never removed
@@ -304,3 +305,20 @@ def test_raport_pelnomocnik_cli_samokontrola():
     RP.main(["--sprawy", os.path.join(root, "sprawy.json"), "--zdarzenia", os.path.join(root, "zdarzenia.csv"),
              "--dzis", "2026-12-08", "--samokontrola", st, "--out", out])
     assert "Self-check: 2 active" in open(out, encoding="utf-8").read()
+
+
+def test_wnioski():
+    import wnioski as WN
+    root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "przyklad")
+    r = WN.zbuduj(os.path.join(root, "sprawy.json"), os.path.join(root, "zdarzenia.csv"), "2026-12-08")
+    assert r["wnioski"] and not r["odrzucone"], r["odrzucone"]
+    assert r["wyczerpanie"]["wyczerpane"]                      # no limit: runs until a level adds nothing new
+    assert all(not SK_ZAMIAR.search(w["t"]) for w in r["wnioski"])
+    # fact check: a date is not an amount, a made-up amount is rejected
+    import re as _re
+    pat = r"(?<![\d.])(\d+\.\d{2})(?!\.?\d)"
+    assert not _re.findall(pat, "R2 14.08.2026 (KMP)") and _re.findall(pat, "kwota 999.99.")
+
+
+import samokontrola as _SK
+SK_ZAMIAR = _SK.ZAMIAR

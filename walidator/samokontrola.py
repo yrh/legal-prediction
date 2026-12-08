@@ -18,7 +18,7 @@ Parts
      for every input row: how many findings hang on it (rows to verify first = single points of failure);
      deeper: pairs of rows that remove findings robust to any single error, scenario values that always
      remove a finding, and whether splitting shared transfers between cases removes findings or only moves them.
-  2. Automatic checks S1–S7 (each PASS / FAIL):
+  2. Automatic checks S1–S8 (each PASS / FAIL):
      S1 determinism        – two identical runs give identical findings and answers
      S2 status guard       – no point is CONFIRMED without at least one finding robust in everything
      S3 errata lint        – no generated text contains a provision recorded as wrong (errata.json)
@@ -26,6 +26,9 @@ Parts
      S5 disclaimer         – every generated report carries the "only an aid / Polish law only" notice
      S6 data integrity     – dates parse, cases exist, amounts > 0, no future dates, no duplicate rows
      S7 reproducibility    – same input data as the previous run ⇒ same findings (otherwise the code drifted)
+     S8 conclusions        – the tool draws its own conclusions (wnioski.py), drives the analysis with no limit until
+                             it is exhausted, and recomputes every conclusion independently; a rejected conclusion
+                             or a non-exhausted analysis is a FAIL
   3. Register  – bledy_auto.json: every FAIL becomes an entry (id, date, check, what, effect); resolved
      entries stay with the date they cleared. This is how the tool learns from its own errors.
   4. Status    – status_samokontroli.json + .md: date, data fingerprint, checks, findings, robust count,
@@ -45,6 +48,7 @@ import scenariusze as SCN
 import badanie as B
 import raport_pelnomocnik as RP
 import interwencja as I
+import wnioski as WN
 
 try:
     sys.stdout.reconfigure(encoding="utf-8")
@@ -59,6 +63,7 @@ CHECKS = {
     "S1": "determinism", "S2": "status guard (no CONFIRMED without a finding robust in everything)",
     "S3": "errata lint (no provision recorded as wrong)", "S4": "no intent claims in output",
     "S5": "disclaimer in every report (only an aid + Polish law only)", "S6": "data integrity", "S7": "reproducibility vs previous run",
+    "S8": "own conclusions fact-checked (recomputed independently, amounts exist in data); analysis exhausted with no limit",
 }
 
 
@@ -231,7 +236,12 @@ def sprawdz(sp_path, zd_path, dzis, poprzedni=None, errata_path=None):
             s7.append("same data and date as the previous run, different findings")
     wyn["S7"] = s7
     gl = glebokie(cfg, nagl, wiersze, dzis, sp_path, zd_path, ustalenia, hot)
-    return dict(wyn=wyn, ustalenia=ustalenia, hot=hot, pyt=pyt, odcisk=fp, klucze=zbior, glebokie=gl)
+    # S8 – the tool's own conclusions: every one recomputed by an independent path; analysis run with no limit
+    wn = WN.zbuduj(sp_path, zd_path, dzis)
+    wyn["S8"] = [f"conclusion rejected: {w['t'][:90]}… ({'; '.join(w['bledy'])})" for w in wn["odrzucone"]]
+    if not wn["wyczerpanie"]["wyczerpane"]:
+        wyn["S8"].append("analysis not exhausted")
+    return dict(wyn=wyn, ustalenia=ustalenia, hot=hot, pyt=pyt, odcisk=fp, klucze=zbior, glebokie=gl, wnioski=wn)
 
 
 def aktualizuj_rejestr(rejestr, wyn, dzis):
@@ -300,6 +310,7 @@ def main(argv=None):
     ap.add_argument("--dzis", default=dt.date.today().isoformat())
     ap.add_argument("--rejestr", default="bledy_auto.json"); ap.add_argument("--status", default="status_samokontroli.json")
     ap.add_argument("--out", default="status_samokontroli.md")
+    ap.add_argument("--wnioski", default="wnioski.md", help="the tool's own fact-checked conclusions")
     a = ap.parse_args(argv)
     poprz = json.load(open(a.status, encoding="utf-8")) if os.path.exists(a.status) else None
     r = sprawdz(a.sprawy, a.zdarzenia, a.dzis, poprz)
@@ -314,6 +325,8 @@ def main(argv=None):
               hot=r["hot"], ustalenia=r["ustalenia"], ustalenia_klucze=r["klucze"], glebokie=r["glebokie"])
     json.dump(st, open(a.status, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     open(a.out, "w", encoding="utf-8").write(status_md(st))
+    if a.wnioski:
+        open(a.wnioski, "w", encoding="utf-8").write(WN.raport(r["wnioski"]))
     print(f"self-check {st['wynik']}: active {akt}, new {len(nowe)}, findings {st['ustalen']}, robust {st['odpornych']} → {a.out}")
     return 0 if not akt else 1
 
