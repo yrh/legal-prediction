@@ -112,7 +112,8 @@ def zbuduj(cfg, naglowek, wiersze, dzis, lang="en", auto_bledy=0):
             st = "conf" if mocne and not auto_bledy else "prob"
             zal = sorted({d for k in krucha for d in (zw.get(k, []) + zz.get(k, []))})[:4]
             if len(sc_ok) < len(klucze):
-                zal.append(f"{len(klucze) - len(sc_ok)}/{len(klucze)} not in all {nsc} scenarios (fee, expenses, transfer split, due-date reading)")
+                zal.append(f"{len(klucze) - len(sc_ok)}/{len(klucze)} not in all {nsc} scenarios (fee, expenses, transfer split, due-date reading)" if lang == "en"
+                           else f"{len(klucze) - len(sc_ok)}/{len(klucze)} nie we wszystkich {nsc} scenariuszach (opłata, wydatki, podział przelewów, wykładnia wymagalności)")
         def _klucz(v):
             m = re.search(r"(\d{2})\.(\d{2})\.(\d{4})", v)
             return (m.group(3), m.group(2), m.group(1)) if m else ("9999", "", v)
@@ -130,8 +131,11 @@ def zbuduj(cfg, naglowek, wiersze, dzis, lang="en", auto_bledy=0):
     for i, p in enumerate(punkty, 1):
         pr = PRZEPISY.get(p["r"], {})
         def _pl(a):
-            return a.split(" – ")[0].replace("(counter-provision)", "(kontrprzepis)").replace(
-                "(only if the elements are present – not shown by numbers)", "(tylko przy spełnieniu znamion – liczby ich nie wykazują)") if lang == "pl" else a
+            if lang != "pl":
+                return a
+            a = a.replace("(only if the elements are present – not shown by numbers)", "(tylko przy spełnieniu znamion, liczby ich nie wykazują)")
+            a = a.replace("(counter-provision)", "(kontrprzepis)").replace("enforcement title – instalment due date", "tytuł wykonawczy – termin raty")
+            return a.split(" – ")[0]
         fmt = lambda xs: "; ".join(_pl(a) + ("" if v == "ok" else f" {t['check']}") for a, v in xs) or "—"
         mocne_txt = (f"; robust in everything: {p['mocne']}" if lang == "en" else f"; odporne na wszystko: {p['mocne']}") if p["st"] != "open" else ""
         L += [f"### {i}. {nz[p['r']]} — **{t[p['st']]}** ({t['count']}: {p['n']}{mocne_txt})",
