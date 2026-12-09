@@ -4,6 +4,16 @@ Scope: **Polish law only.** Rules and provisions must come from Polish statutes 
 
 Anyone may change the rules, but every change goes in through a pull request and must pass `python bezpieczenstwo/kontrola.py` (it runs automatically in GitHub Actions). Rules: [SECURITY.md](SECURITY.md).
 
+## Before anything: GDPR (RODO) check comes first
+Every change – code, rules, data, documentation, a case for `spolecznosc/` – is checked against GDPR (RODO, Regulation (EU) 2016/679) and the Polish Personal Data Protection Act of 10 May 2018 **before** anything else, and before its legal or technical content is reviewed. If in doubt, the change does not go in.
+
+1. **Is there personal data?** Names, case numbers (*sygnatury*), addresses, PESEL, account numbers, phone numbers, e-mail addresses, real dates and amounts. Data that can still be traced back to a person (pseudonymised data, recital 26 GDPR) is still personal data.
+2. **Whose data is it?** Including the other party – in maintenance (*alimenty*) cases this is often a child. A party may publish its own data, not the other party's.
+3. **Can it be undone?** Everything merged stays in git history and in the Software Heritage archive; the right to erasure (Art. 17 GDPR) cannot be exercised afterwards. Scans and images (PDF/JPG/PNG) always need manual review.
+4. **Does a feature collect, send or store data?** Case data stays on the user's computer (Art. 25 GDPR – data protection by design and by default).
+
+The automated check K1 helps, but it does not replace this step.
+
 ## 0. Remarks (uwagi) – the simplest contribution
 Use the issue form [Remark](https://github.com/yrh/legal-prediction/issues/new?template=remark.yml), `python walidator/uwaga.py`, or the MCP tool `report_remark`. Every remark is checked; an accepted remark becomes an erratum, a test or an entry in ASSUMPTIONS.md.
 
