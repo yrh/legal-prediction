@@ -50,6 +50,8 @@ PRZEPISY = {
            "civ": [("art. 36 UKomS", "ok")], "crim": []},
     "R7": {"enf": [("art. 222 UKomS – disciplinary liability", "ok")],
            "civ": [("art. 36 UKomS", "ok")], "crim": [("art. 231 § 1 KK (only if the elements are present – not shown by numbers)", "ok")]},
+    "R9": {"enf": [("art. 799 § 1 KPC – least burdensome way", "ok"), ("art. 889 § 1 KPC – seizure up to the amount due with costs", "ok"), ("art. 1083 § 4 KPC (counter-provision)", "ok")],
+           "civ": [("art. 36 UKomS", "ok")], "crim": [("art. 231 § 1 KK (only if the elements are present – not shown by numbers)", "ok")]},
     "R1": {"enf": [("art. 31 ust. 1–2 UKomS – forwarding maintenance without delay", "ok")],
            "civ": [("art. 36 UKomS", "ok")], "crim": []},
 }
@@ -57,11 +59,11 @@ NAZWY = {
     "en": {"R4": "Seizure before the instalment was due", "R2": "Freeze above arrears + costs",
            "R3": "Deduction with no instalment in arrears", "R8": "Instalment covered by a payment, still deducted",
            "R5": "Enforcement act without notice in the data", "R7": "No limitation after the authority's knowledge date",
-           "R1": "Forwarding to the creditor – timing"},
+           "R9": "Freeze increased while nothing was in arrears", "R1": "Forwarding to the creditor – timing"},
     "pl": {"R4": "Zajęcie przed wymagalnością raty", "R2": "Blokada ponad zaległość z kosztami",
            "R3": "Pobranie przy braku zaległej raty", "R8": "Rata pokryta wpłatą, mimo to pobrana",
            "R5": "Czynność bez zawiadomienia w danych", "R7": "Brak ograniczenia po dacie wiedzy organu",
-           "R1": "Przekazanie wierzycielowi – terminy"},
+           "R9": "Blokada zwiększona, choć żadna rata nie była zaległa", "R1": "Przekazanie wierzycielowi – terminy"},
 }
 T = {
     "en": dict(title="First-pass report for the legal representative", juris="Only an aid for parties and lawyers – not legal advice, does not replace a lawyer. Jurisdiction: Polish law only. Check every provision by hand.",
@@ -121,7 +123,7 @@ def zbuduj(cfg, naglowek, wiersze, dzis, lang="en", auto_bledy=0):
         punkty.append(dict(r=r, st=st, n=len(lst), gdzie=gdzie, zal=zal,
                            mocne=len(mocne) if st != "open" else 0))
     kolej = {"conf": 0, "prob": 1, "open": 2}
-    waga = {"R4": 0, "R2": 1, "R3": 2, "R8": 3, "R5": 4, "R7": 5, "R1": 6}
+    waga = {"R4": 0, "R9": 1, "R2": 2, "R3": 3, "R8": 4, "R5": 5, "R7": 6, "R1": 7}
     punkty.sort(key=lambda p: (kolej[p["st"]], waga.get(p["r"], 9)))
     L = [f"# {t['title']} – {W.pl(W.d(dzis))}", "", f"*{t['juris']}*", "", t["legend"], ""]
     if auto_bledy:

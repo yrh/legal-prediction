@@ -63,7 +63,7 @@ Folder and file names are Polish legal/technical terms (see the glossary below).
 | `rag/rag_prawo.py` | RAG: current statute texts from the Polish Parliament API (ELI) → vectors → candidate provisions for each fact; ratings, learning sessions, community export/import, letter lint |
 | `bezpieczenstwo/` | security gate K1–K5, RAG validation W1–W5, control questions, results baseline and changelog |
 | `cpp/` | native C++20 core (started: deadline calendar, 1:1 test against Python) |
-| `przyklad/` | synthetic sample data |
+| `przyklad/` | synthetic sample data; example first-pass reports for a legal representative generated from it ([EN](przyklad/raport_pelnomocnik_example_en.md), [PL](przyklad/raport_pelnomocnik_przyklad_pl.md)); `brzegowe/` – boundary set on which the old loop made mistakes |
 
 ## Quick start (CPU)
 
