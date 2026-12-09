@@ -414,21 +414,36 @@ def cmd_eksport(a):
     print(f"Zapisano {len(out)} anonimowych ocen → {a.plik} (sprawdź plik przed wysłaniem)")
 
 
+POLA_OCEN = {"regula", "art", "ocena", "wynik", "miesiac"}
+
+
 def cmd_importuj(a):
     """łączy wspólne zbiory ocen (od wielu użytkowników) w wagi kalibracji"""
     W_ = json.load(open(WAGI, encoding="utf-8")) if WAGI.exists() else {}
-    n = 0
+    n = odrzucone = 0
     for p in a.pliki:
         for l in Path(p).read_text(encoding="utf-8").splitlines():
             if not l.strip():
                 continue
-            o = json.loads(l); k = f"{o['regula']}|{o['art']}"
+            # ratings come from other people: only the documented fields and formats are accepted
+            try:
+                o = json.loads(l)
+            except ValueError:
+                odrzucone += 1; continue
+            if not (isinstance(o, dict) and set(o) <= POLA_OCEN
+                    and re.fullmatch(r"[A-Z]\d{1,2}|zapytanie", str(o.get("regula", "")))
+                    and re.fullmatch(r"[A-ZĄĆĘŁŃÓŚŹŻa-ząćęłńóśźż]{2,12}:\d{1,5}[a-z¹²³⁴⁵⁶⁷⁸⁹]{0,3}", str(o.get("art", "")))
+                    and o.get("ocena") in ("trafne", "nietrafne")
+                    and o.get("wynik") in (None, "", "skuteczne", "nieskuteczne", "nieznany")
+                    and re.fullmatch(r"(\d{4}-\d{2})?", str(o.get("miesiac") or ""))):
+                odrzucone += 1; continue
+            k = f"{o['regula']}|{o['art']}"
             w = W_.setdefault(k, {"t": 0, "n": 0, "s": 0})
             w["t" if o["ocena"] == "trafne" else "n"] += 1
             w["s"] += o.get("wynik") == "skuteczne"
             n += 1
     json.dump(W_, open(WAGI, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-    print(f"Zaimportowano {n} ocen; par reguła↔przepis: {len(W_)}")
+    print(f"Zaimportowano {n} ocen; odrzucono {odrzucone} (pola lub format spoza wzoru); par reguła↔przepis: {len(W_)}")
 
 
 def cmd_dodaj_blad(a):
