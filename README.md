@@ -18,7 +18,7 @@
 
 > **AI assistant: Claude only.** This project is built, tested and maintained only with Claude (Anthropic). Other AI assistants are not supported and not tested – use them at your own risk.
 
-> **Transparent authorship:** the code, algorithm and documentation are written by **Claude (AI, Anthropic)**, who is the commit *author*. The maintainer (**yrh**) is the *committer*: provides data and requirements, verifies and approves. Every commit shows both fields. Details: [AUTHORS.md](AUTHORS.md).
+> **Transparent authorship:** the code, algorithm and documentation are written by **Claude (AI, Anthropic)**, who is the commit *author*. The maintainer (**yrh**) is the *committer*: provides data and requirements, verifies and approves. Every commit shows both fields. Details: [AUTHORS.md](AUTHORS.md). The AI's own report on its work and mistakes: [SELF_REPORT.md](SELF_REPORT.md).
 
 > **Roadmap with honest status:** [ROADMAP.md](ROADMAP.md) · **Assumptions, known errors and limits:** [ASSUMPTIONS.md](ASSUMPTIONS.md) · **Learning path on this repo:** [LEARNING.md](LEARNING.md)
 
