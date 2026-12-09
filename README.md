@@ -1,4 +1,4 @@
-# legal-prediction – bailiff enforcement audit (Poland only)
+# legal-prediction – fact-to-law dependency analysis (reference example: bailiff enforcement, Poland)
 
 [![daily self-check](https://github.com/yrh/legal-prediction/actions/workflows/samokontrola.yml/badge.svg)](https://github.com/yrh/legal-prediction/actions/workflows/samokontrola.yml) – once a day: dependency analysis + automatic error checks S1–S8 ([details](ALGORITHM.md), section 4g).
 
@@ -28,13 +28,15 @@
 
 > **Distributed (as it is today):** no central server, no central case database. Everyone computes locally (CPU); case data never leaves the user's computer. Working today: anonymiser, anonymous export/import of ratings, checks on every change. **In preparation** (described in [ALGORITHM.md](ALGORITHM.md), sections 5 and 5a, no code yet): signed signals, participant IDs, distributed aggregation, the full daily cycle (law updates, hypotheses). The daily self-check already runs (badge above).
 
-An open tool that detects anomalies in bailiff enforcement (*egzekucja komornicza*), starting with maintenance payments (*alimenty*).
+An open tool that puts facts from a person's own documents next to the law and shows the dependencies – with their weak points – without issuing verdicts.
+
+**The method is general; the bailiff case is the reference example.** Everything that decides how trustworthy a result is – FACT vs THESIS, innocent hypotheses, the fallibility check (every row removed, every assumption varied, ±1 day / ±1 unit), scenarios, the exact margin, the self-check and the K1–K5 gate – does not depend on the area of law. The first and so far only rule module is bailiff enforcement of maintenance payments (*egzekucja komornicza*, *alimenty*), built and tested on one real, anonymised case. That case is the pattern every other module must match in every aspect: the same gates, the same fallibility classes, the same honesty about limits. It is an example, not the purpose of the tool.
 
 ## Why
 
-A debtor or creditor has bank statements, account-freeze snapshots and letters, but no tool that puts them next to the law. A lawyer costs money, and the bailiff (*komornik*) does not have to explain anything. This project does three things:
+A person has documents – statements, letters, dates – but no tool that puts them next to the law. A lawyer costs money, and an authority does not have to explain anything. In the reference example that is a debtor or creditor with bank statements and account-freeze snapshots facing a bailiff (*komornik*). This project does three things:
 
-1. **Calculates** – the balance day by day, freezes against what is owed, deductions against the deadlines in the enforcement title (*tytuł wykonawczy*).
+1. **Calculates** – what follows from the data and arithmetic alone. In the reference module: the balance day by day, freezes against what is owed, deductions against the deadlines in the enforcement title (*tytuł wykonawczy*).
 2. **Shows dependencies** – "I see a dependency: fact ↔ provision", with the counter-argument and what would settle it. **It never issues a verdict.** Judgment belongs to a lawyer, an authority or a court.
 3. **Is meant to learn from users.** Anyone can mark a finding as accurate or not and add whether it worked (court upheld, authority corrected). Ratings can already be exported and imported anonymously. Calibration on many ratings needs data that does not exist yet – today this is an assumption, not a result. Every legal error found goes to the errata register and guards later analyses – this works now.
 

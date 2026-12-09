@@ -32,7 +32,7 @@ The project is open, so the only limits are those that can be justified. This do
 | Provision verification | The corpus in the repository holds **test excerpts**. Full texts are fetched by `rag_prawo.py ingest` from the Polish Parliament API. Results read from the API may need checking against the Journal of Laws (*Dziennik Ustaw*). |
 | Bailiff costs | The tool assumes a 10% buffer (Art. 27 UKK). Actual costs are known only from the bailiff's settlement statement (*karta rozliczeniowa*). |
 | Input data | Results are only as good as the data the user enters. An error in a bank statement means an error in the result. |
-| Scope | Bailiff enforcement only (maintenance payments). Civil and criminal law are plans, and each area is a separate, large project. |
+| Scope | The method is area-independent; **rule modules exist only for the reference example** (bailiff enforcement of maintenance payments). Some parts of the fallibility check are still written for that module (payment-day variant, exact margin for R2/R3/R8) and must get an equivalent in every new module. Civil and criminal law modules are plans. |
 | C++ program | Started: only the deadline calendar is ported, with a 1:1 test against Python over 5,844 days, built on Linux and Windows in CI. Rules and installers are still a plan. |
 | Docker | Image is defined but not yet built in CI. |
 | Row-removal search (wnioski) | Combinations of wrong rows are searched level by level and the search **stops at the first level that adds nothing**. That is a stop rule, not a proof: a finding that needs 3 wrong rows can hide behind an empty level 2 (example: `przyklad/brzegowe`). Since 2026-12-09 an exact margin check covers R2, R3 and R8 without any search; the other rules still rely on the stop rule. |

@@ -2,7 +2,9 @@
 
 Legend: ✅ done (in code, tested) · 🟡 partly done · ⬜ design only / not started
 
-## Phase 1 – Enforcement core (bailiff enforcement, maintenance payments)
+## Phase 1 – Reference module: bailiff enforcement (maintenance payments)
+
+The method (fact/thesis, fallibility, scenarios, gates) is general; this module is the pattern every other area must match.
 - ✅ Day-by-day balance per case (instalments, payments, deductions, freezes)
 - ✅ Deadlines per Polish Civil Code (Art. 111 § 1, Art. 115 – Saturdays/holidays)
 - ✅ Rules R1–R8, side threads A1–A8, YES/NO questions
