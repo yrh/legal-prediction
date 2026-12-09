@@ -7,8 +7,9 @@ Three parts:
   1. Input sensitivity (leave-one-out): every event row is removed in turn and everything is recomputed.
      A finding that disappears or changes when one row is removed DEPENDS on that row – if that row is wrong,
      the finding is wrong too.
-  2. Assumption sensitivity: cost buffer 0/10/20/50%, deadline shift (Art. 115 KC) on/off, knowledge date
-     ±30 days. Findings that change are DEPENDENT on the assumption.
+  2. Assumption sensitivity: cost buffer 0/20/50%, deadline shift (Art. 115 KC) on/off, knowledge date
+     ±30 days, booking order within a day (payments first / deductions first), payment day of each case ±1
+     (misreading of the title). Findings that change are DEPENDENT on the assumption.
   3. Error propagation: errors recorded in `bledy_analizy.json` (an input row or an assumption marked wrong)
      are applied, everything is recomputed, and the report lists exactly which findings and YES/NO answers
      change. Nothing is silently kept.
@@ -51,6 +52,36 @@ def _cfg_plik(cfg):
     return f.name
 
 
+# which row types are a finding's OWN evidence – only those are excused in the leave-one-out test;
+# any other row on the same day and case (e.g. a payment next to a deduction) is a real dependency
+DOWOD = {"R1": {"WPLATA", "POBRANIE", "PRZEKAZANIE"}, "R2": {"BLOKADA"}, "R7": {"BLOKADA"}, "R3": {"POBRANIE"},
+         "R4": {"ZAJECIE"}, "R6": {"ZAJECIE"}, "R5": {"ZAJECIE", "BLOKADA"}, "R8": {"WPLATA"}}
+
+
+def wlasny_dowod(k, data_pl, typ, sprawa):
+    """True when a row (date dd.mm.yyyy, type, case) is the finding's own evidence"""
+    return k[2] == data_pl and k[3] == sprawa and typ in DOWOD.get(k[0], set())
+
+
+def klucze(u):
+    """finding keys; two findings of the same rule, status, day and case get distinct keys
+    (…, '#2', '#3'), otherwise one of them could vanish without the set noticing"""
+    out, licz = set(), {}
+    for x in u:
+        if x["status"] not in ("NARUSZENIE", "DO_OCENY"):
+            continue
+        k = (x["regula"], x["status"], x["data"], x["sprawa"])
+        licz[k] = licz.get(k, 0) + 1
+        out.add(k if licz[k] == 1 else k + (f"#{licz[k]}",))
+    return out
+
+
+def kolejnosc(naglowek, wiersze, pierwszy):
+    """same rows, but within each day rows of type 'pierwszy' come first (booking-order assumption)"""
+    t = naglowek.index("typ")
+    return sorted(wiersze, key=lambda r: (r[0] if r else "", 0 if r and len(r) > t and r[t].strip().upper() == pierwszy else 1))
+
+
 def policz(cfg, naglowek, wiersze, dzis, art115=True):
     """returns (set of finding keys, dict question -> answer)"""
     W.ART115 = art115
@@ -59,7 +90,7 @@ def policz(cfg, naglowek, wiersze, dzis, art115=True):
         c, s, z = W.wczytaj(sp, zd)
         w = W.Walidator(c, s, z, W.d(dzis))
         u = w.run()
-        ust = {(x["regula"], x["status"], x["data"], x["sprawa"]) for x in u if x["status"] in ("NARUSZENIE", "DO_OCENY")}
+        ust = klucze(u)
         # amounts inside a question text are data, not the question – strip them so answers stay comparable
         pyt = {re.sub(r"\s*\([^)]*\d[^)]*\)", "", p[0]): p[1] for p in w.pytania()}
         return ust, pyt
@@ -73,10 +104,48 @@ def opis_wiersza(naglowek, row):
     return f"{d.get('data')} {d.get('typ')} {d.get('sprawa')} {d.get('kwota') or ''}".strip()
 
 
+def etykiety(naglowek, wiersze):
+    """one UNIQUE label per row (None for comment rows); identical rows get ' #2', ' #3' …
+    – otherwise two identical payments collapse into one candidate and can never be removed together"""
+    out, licz = [], {}
+    for r in wiersze:
+        if not r or (r[0] or "").lstrip().startswith("#"):
+            out.append(None); continue
+        o = opis_wiersza(naglowek, r)
+        licz[o] = licz.get(o, 0) + 1
+        out.append(o if licz[o] == 1 else f"{o} #{licz[o]}")
+    return out
+
+
+def warianty_zalozen(cfg, naglowek, wiersze, dzis):
+    """every assumption variant -> (findings, answers)"""
+    warianty = {}
+    for proc in (0, 20, 50):
+        c = copy.deepcopy(cfg); c["koszty_bufor_procent"] = proc
+        warianty[f"cost buffer {proc}%"] = policz(c, naglowek, wiersze, dzis)
+    warianty["Art. 115 KC shift off"] = policz(cfg, naglowek, wiersze, dzis, art115=False)
+    # booking order within one day is not known from bank statements – both orders are tested
+    for typ, nazwa in (("WPLATA", "same-day order: payments first"), ("POBRANIE", "same-day order: deductions first")):
+        warianty[nazwa] = policz(cfg, naglowek, kolejnosc(naglowek, wiersze, typ), dzis)
+    # the payment day is read from the enforcement title by a person – a one-day misreading is tested
+    for sid in cfg.get("sprawy", {}):
+        for dni in (-1, 1):
+            c = copy.deepcopy(cfg)
+            c["sprawy"][sid]["dzien_platnosci"] = min(31, max(1, int(c["sprawy"][sid]["dzien_platnosci"]) + dni))
+            warianty[f"payment day {sid} {dni:+d} (title reading)"] = policz(c, naglowek, wiersze, dzis)
+    if cfg.get("data_wiedzy"):
+        for dni in (-30, 30):
+            c = copy.deepcopy(cfg)
+            c["data_wiedzy"] = (dt.date.fromisoformat(cfg["data_wiedzy"]) + dt.timedelta(days=dni)).isoformat()
+            warianty[f"knowledge date {dni:+d} days"] = policz(c, naglowek, wiersze, dzis)
+    return warianty
+
+
 def analiza(cfg, naglowek, wiersze, dzis):
     baza_u, baza_p = policz(cfg, naglowek, wiersze, dzis)
     zal_wiersz = defaultdict(list)       # finding -> rows it depends on
     pyt_wiersz = defaultdict(list)       # question -> rows that flip it
+    lab = etykiety(naglowek, wiersze)
     for i, row in enumerate(wiersze):
         if not row or (row[0] or "").lstrip().startswith("#"):
             continue
@@ -84,23 +153,15 @@ def analiza(cfg, naglowek, wiersze, dzis):
         d_ = dict(zip(naglowek, row))
         own_date = ".".join(reversed((d_.get("data") or "").split("-")))
         for k in baza_u - u:
-            # a finding always depends on its own evidence row (same date, same case) – that is not fragility
-            if k[2] == own_date and k[3] == d_.get("sprawa"):
+            # a finding always depends on its own evidence row (same date, case and evidence type) – that is not
+            # fragility; a different row type on the same day (payment next to a deduction) IS a dependency
+            if wlasny_dowod(k, own_date, (d_.get("typ") or "").strip().upper(), d_.get("sprawa")):
                 continue
-            zal_wiersz[k].append(opis_wiersza(naglowek, row))
+            zal_wiersz[k].append(lab[i])
         for q, a in baza_p.items():
             if p.get(q) != a:
-                pyt_wiersz[q].append(f"{opis_wiersza(naglowek, row)} → {p.get(q)}")
-    warianty = {}
-    for proc in (0, 20, 50):
-        c = copy.deepcopy(cfg); c["koszty_bufor_procent"] = proc
-        warianty[f"cost buffer {proc}%"] = policz(c, naglowek, wiersze, dzis)
-    warianty["Art. 115 KC shift off"] = policz(cfg, naglowek, wiersze, dzis, art115=False)
-    if cfg.get("data_wiedzy"):
-        for dni in (-30, 30):
-            c = copy.deepcopy(cfg)
-            c["data_wiedzy"] = (dt.date.fromisoformat(cfg["data_wiedzy"]) + dt.timedelta(days=dni)).isoformat()
-            warianty[f"knowledge date {dni:+d} days"] = policz(c, naglowek, wiersze, dzis)
+                pyt_wiersz[q].append(f"{lab[i]} → {p.get(q)}")
+    warianty = warianty_zalozen(cfg, naglowek, wiersze, dzis)
     zal_zal = defaultdict(list)
     pyt_zal = defaultdict(list)
     for nazwa, (u, p) in warianty.items():
@@ -110,6 +171,17 @@ def analiza(cfg, naglowek, wiersze, dzis):
             if p.get(q) != a:
                 pyt_zal[q].append(f"{nazwa} → {p.get(q)}")
     return baza_u, baza_p, zal_wiersz, pyt_wiersz, zal_zal, pyt_zal
+
+
+def pojawia_sie(cfg, naglowek, wiersze, dzis):
+    """the other direction: findings that would APPEAR under an assumption variant (absent in the base run).
+    Fragility counts only what disappears; this lists what the base assumptions may be hiding."""
+    baza, _ = policz(cfg, naglowek, wiersze, dzis)
+    out = defaultdict(list)
+    for nazwa, (u, _) in warianty_zalozen(cfg, naglowek, wiersze, dzis).items():
+        for k in sorted(u - baza):
+            out[k].append(nazwa)
+    return out
 
 
 def zastosuj_bledy(cfg, naglowek, wiersze, bledy):
@@ -133,7 +205,7 @@ def zastosuj_bledy(cfg, naglowek, wiersze, bledy):
     return cfg, wiersze
 
 
-def raport(baza_u, baza_p, zw, pw, zz, pz, wplyw=None):
+def raport(baza_u, baza_p, zw, pw, zz, pz, wplyw=None, nowe=None):
     L = ["# Fallibility report – what each possible mistake would change", "",
          "We assume the analysis can be wrong. Each finding is tested against removal of every single input row "
          "and against every assumption variant. A finding is only as strong as the weakest row it depends on.", ""]
@@ -147,6 +219,11 @@ def raport(baza_u, baza_p, zw, pw, zz, pz, wplyw=None):
     for k in sorted(baza_u, key=lambda x: (x[0], x[3], x[2])):
         if zw.get(k) or zz.get(k):
             L.append(f"| {k[0]} | {k[1]} | {k[2]} | {k[3]} | {'; '.join(zw.get(k, [])) or '—'} | {'; '.join(zz.get(k, [])) or '—'} |")
+    if nowe:
+        L += ["", "## Findings that would APPEAR under an assumption (hidden by the base assumptions)", "",
+              "| Rule | Status | Date | Case | Appears under |", "|---|---|---|---|---|"]
+        for k in sorted(nowe, key=lambda x: (x[0], x[3], x[2])):
+            L.append(f"| {k[0]} | {k[1]} | {k[2]} | {k[3]} | {'; '.join(nowe[k])} |")
     if wplyw:
         L += ["", "## Recorded analysis errors – propagated", ""] + wplyw
     L += ["", "Rule: before using a ROW-DEPENDENT finding, check the listed rows against the documents. "
@@ -176,7 +253,7 @@ def main(argv=None):
             wplyw += [f"- question CHANGED: {q}: {wyn[1][q]} → {p2.get(q)}" for q in wyn[1] if p2.get(q) != wyn[1][q]]
             if len(wplyw) == 1:
                 wplyw.append("- no finding or answer changes")
-    txt = raport(*wyn, wplyw=wplyw)
+    txt = raport(*wyn, wplyw=wplyw, nowe=pojawia_sie(cfg, naglowek, wiersze, a.dzis))
     if a.out:
         open(a.out, "w", encoding="utf-8").write(txt); print(f"written: {a.out}")
     else:

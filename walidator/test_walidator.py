@@ -350,3 +350,109 @@ def test_wnioski_zweryfikowane():
     assert r["wyczerpanie"]["zweryfikowane"] == len(pob) and not r["odrzucone"]
     lista = [w["t"] for w in r["wnioski"] if w["t"].startswith("Wiersze niepotwierdzone")]
     assert all(" POBRANIE " not in t for t in lista)
+
+
+# --- boundary fixes 2026-12-09 (found by ±1 day / ±1 grosz sensitivity run) ---------------------------------
+def _run_cfg(cfg, rows, dzis):
+    tmp = tempfile.mkdtemp()
+    sp, zd = os.path.join(tmp, "s.json"), os.path.join(tmp, "z.csv")
+    json.dump(cfg, open(sp, "w", encoding="utf-8"))
+    with open(zd, "w", encoding="utf-8") as f:
+        f.write("data,typ,sprawa,kwota,opis,zrodlo,klucz\n")
+        for r in rows:
+            f.write(",".join(r) + "\n")
+    c, s, z = W.wczytaj(sp, zd)
+    return W.Walidator(c, s, z, W.d(dzis)).run()
+
+
+def test_r8_okno_do_konca_terminu_art115():
+    # rata płatna do 10.05.2026 (niedziela) → koniec terminu pon. 11.05; pobranie 11.05 po pełnej wpłacie 09.05
+    cfg = {"sprawy": {"S": {"rata": 500, "dzien_platnosci": 10, "pierwsza_rata": "2026-05-10"}}, "koszty_bufor_procent": 10}
+    u = _run_cfg(cfg, [("2026-05-09", "WPLATA", "S", "500", "", "", ""),
+                       ("2026-05-11", "POBRANIE", "S", "500", "", "bank", "")], "2026-05-20")
+    assert [x["status"] for x in pick(u, "R8")] == ["DO_OCENY"], pick(u, "R8")
+
+
+def test_dzien_platnosci_31_bez_awarii():
+    # luty nie ma 31. dnia – termin to ostatni dzień miesiąca, bez wyjątku ValueError
+    cfg = {"sprawy": {"S": {"rata": 500, "dzien_platnosci": 31, "pierwsza_rata": "2026-01-31"}}, "koszty_bufor_procent": 10}
+    sp = W.Sprawa("S", cfg["sprawy"]["S"])
+    assert sp.terminy(W.d("2026-04-30")) == [W.d("2026-01-31"), W.d("2026-02-28"), W.d("2026-03-31"), W.d("2026-04-30")]
+    _run_cfg(cfg, [("2026-02-20", "ZAJECIE", "S", "", "rachunek", "", "")], "2026-03-10")
+
+
+def test_r4_brak_petli_przy_sobocie():
+    # rata płatna do 10.01.2026 (sobota): zajęcie 09.01 przy nadpłacie – R4 bez zapętlenia
+    u = run([("2026-01-05", "WPLATA", "S", "600", "", "", ""), ("2026-01-09", "ZAJECIE", "S", "", "rachunek", "", "")], "2026-01-20")
+    assert len(pick(u, "R4")) == 1
+
+
+def test_omylnosc_klucze_duplikaty_i_dowod():
+    import omylnosc as O
+    u = [dict(regula="R3", status="DO_OCENY", data="01.01.2026", sprawa="S")] * 2
+    assert len(O.klucze(u)) == 2                                           # two same-day findings stay two
+    k = ("R3", "DO_OCENY", "01.01.2026", "S")
+    assert O.wlasny_dowod(k, "01.01.2026", "POBRANIE", "S")                # deduction = own evidence of R3
+    assert not O.wlasny_dowod(k, "01.01.2026", "WPLATA", "S")              # same-day payment = real dependency
+
+
+def test_omylnosc_kolejnosc_w_dniu():
+    import omylnosc as O
+    nag = ["data", "typ", "sprawa", "kwota", "opis", "zrodlo", "klucz"]
+    rows = [["2026-02-02", "WPLATA", "S", "500", "", "", ""], ["2026-02-02", "POBRANIE", "S", "500", "", "", ""]]
+    assert [r[1] for r in O.kolejnosc(nag, rows, "POBRANIE")] == ["POBRANIE", "WPLATA"]
+    cfg = dict(CFG); cfg["data_wiedzy"] = None
+    bu, bp, zw, pw, zz, pz = O.analiza(cfg, nag, rows, "2026-02-05")
+    # payment booked first → the deduction meets no arrears (R3) and takes a covered instalment (R8);
+    # booked the other way round both disappear – so both findings must be marked ASSUMPTION, not ROBUST
+    assert {k[0] for k in bu} >= {"R3", "R8"}, bu
+    assert all("same-day order: deductions first" in zz.get(k, []) for k in bu if k[0] in ("R3", "R8")), zz
+
+
+def test_omylnosc_pojawia_sie():
+    import omylnosc as O
+    nag = ["data", "typ", "sprawa", "kwota", "opis", "zrodlo", "klucz"]
+    rows = [["2026-02-02", "POBRANIE", "S", "500", "", "", ""], ["2026-02-02", "WPLATA", "S", "500", "", "", ""]]
+    cfg = dict(CFG); cfg["data_wiedzy"] = None
+    nowe = O.pojawia_sie(cfg, nag, rows, "2026-02-05")
+    # booked deduction-first there is nothing; payments-first makes R3/R8 appear – this must be visible
+    assert any(k[0] == "R8" and "same-day order: payments first" in v for k, v in nowe.items()), nowe
+
+
+def test_badanie_h0a_to_samo_saldo_co_r3():
+    import badanie as B
+    # same day: payment 600 booked before a deduction of 550 (arrears 500 from January)
+    tmp = tempfile.mkdtemp(); sp, zd = os.path.join(tmp, "s.json"), os.path.join(tmp, "z.csv")
+    json.dump(CFG, open(sp, "w", encoding="utf-8"))
+    open(zd, "w", encoding="utf-8").write("data,typ,sprawa,kwota,opis,zrodlo,klucz\n2026-02-02,WPLATA,S,600,,,\n2026-02-02,POBRANIE,S,550,,bank,\n")
+    c, s, z = W.wczytaj(sp, zd); w = W.Walidator(c, s, z, W.d("2026-02-05")); w.run()
+    b = B.Badanie(w); b.pobrania_bez_zaleglosci()
+    h0a = b.wyniki[0]["H"][0]
+    # R3 sees an overpayment of 100 before the deduction; H0a must judge the same 100, not the morning arrears
+    assert "100,00" in h0a[2] and h0a[1] == "OBALONA", h0a
+
+
+def test_r2_zdjeta_blokada_nie_liczy_sie():
+    # 05.01: two freezes (a 300, b 300); 08.01: only a 300 left (b released) – R2 must see 300, not 600
+    u = run([("2026-01-05", "BLOKADA", "S", "300", "", "", "a"), ("2026-01-05", "BLOKADA", "S", "300", "", "", "b"),
+             ("2026-01-08", "BLOKADA", "S", "300", "", "", "a")], "2026-01-09")
+    r2 = [x for x in pick(u, "R2") if x["data"] == "08.01.2026"]
+    assert r2 and "blokady razem 300,00" in r2[0]["fakt"], r2
+
+
+def test_wnioski_margines_glebiej_niz_stop():
+    """przyklad/brzegowe: R3 05.02 (S1) holds against any 1 or 2 wrong payments and falls only at 3 identical
+    rows – the combination search stops at level 2, the exact margin must still report it"""
+    import wnioski as WN, omylnosc as O
+    base = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "przyklad", "brzegowe")
+    sp, zd = os.path.join(base, "sprawy.json"), os.path.join(base, "zdarzenia.csv")
+    nag, rows = O._wiersze(zd)
+    lab = O.etykiety(nag, rows)
+    assert len({l for l in lab if l and l.startswith("2026-01-05 WPLATA S1 250.00")}) == 4      # identical rows stay distinct
+    r = WN.zbuduj(sp, zd, "2026-06-30")
+    k = ("R3", "DO_OCENY", "05.02.2026", "S1")
+    assert r["wyczerpanie"]["glebsze"][k][0] == 3 and k not in r["wyczerpanie"]["upadle"]
+    assert not r["odrzucone"]
+    assert any("05.02.2026" in w["t"] and "3 wiersze" in w["t"] for w in r["wnioski"])
+    # the 31st of the month in S2 no longer crashes, and Art. 115-shifted ends are used everywhere
+    assert O.policz(json.load(open(sp, encoding="utf-8")), nag, rows, "2026-06-30")[0]

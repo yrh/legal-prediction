@@ -151,6 +151,13 @@ def wymagalna_od(t):
     return koniec_terminu(t) + dt.timedelta(days=1)
 
 
+def _termin(y, m, dzien):
+    """payment date in month (y, m); a day the month does not have (e.g. 31 in April, 29–31 in February)
+    becomes the last day of that month (same rule as art. 112 KC for terms counted in months)"""
+    ost = (dt.date(y + (m == 12), m % 12 + 1, 1) - dt.timedelta(days=1)).day
+    return dt.date(y, m, min(dzien, ost))
+
+
 class Sprawa:
     def __init__(self, sid, cfg):
         self.id = sid
@@ -164,7 +171,7 @@ class Sprawa:
         """daty płatności rat od pierwszej do 'do' włącznie"""
         out, y, m = [], self.od.year, self.od.month
         while True:
-            t = dt.date(y, m, self.dzien)
+            t = _termin(y, m, self.dzien)
             if t > do:
                 return out
             if t >= self.od:
@@ -178,14 +185,19 @@ class Sprawa:
         return self.rata * len([t for t in self.terminy(dzien) if wymagalna_od(t) <= dzien])
 
     def nastepny_termin(self, dzien):
-        y, m = dzien.year, dzien.month
-        t = dt.date(y, m, self.dzien)
-        if t < dzien:
+        """nominal payment date of the nearest instalment whose term has not ended before 'dzien'
+        (the end of the term is shifted per art. 115 KC, so a payment on Monday 11.05 still belongs
+        to the instalment due on Sunday 10.05)"""
+        y, m = dzien.year, dzien.month - 1
+        if m == 0:
+            y, m = y - 1, 12
+        while True:
+            t = _termin(y, m, self.dzien)
+            if koniec_terminu(t) >= dzien:
+                return t
             m += 1
             if m == 13:
                 y, m = y + 1, 1
-            t = dt.date(y, m, self.dzien)
-        return t
 
 
 class Zdarzenie:
@@ -308,7 +320,12 @@ class Walidator:
         stan = defaultdict(dict)  # sid -> {klucz: kwota}
         dni = sorted({z.data for z in self.zd if z.typ == "BLOKADA"})
         for dzien in dni:
-            for z in [z for z in self.zd if z.typ == "BLOKADA" and z.data == dzien]:
+            dzis_ = [z for z in self.zd if z.typ == "BLOKADA" and z.data == dzien]
+            # a snapshot is the COMPLETE list of a case's freezes on that day: a freeze missing from it was released
+            # and no longer counts (same reading as badanie.py, which sums only that day's rows)
+            for sid in {z.sprawa for z in dzis_}:
+                stan[sid] = {}
+            for z in dzis_:
                 stan[z.sprawa][z.klucz or z.opis or str(z.nr)] = z.kwota
             for sid, bl in stan.items():
                 if not any(z.sprawa == sid for z in self.zd if z.typ == "BLOKADA" and z.data == dzien):
@@ -350,6 +367,7 @@ class Walidator:
                          f"pobranie {zl(z.kwota)} ({z.zrodlo or 'bank'}) przy braku zaległej raty "
                          f"(nadpłata przed pobraniem {zl(-sal)}); najbliższy termin raty {pl(nt)}",
                          "brak przepisu wprost dopuszczającego pobranie przed terminem płatności – pytanie do kancelarii/sądu")
+                self.u[-1]["nr"] = z.nr          # evidence row – lets badanie.py use the SAME balance as this rule
             elif z.kwota > sal * (1 + self.koszt_proc):
                 self.add("R3", "DO_OCENY", pl(z.data), z.sprawa,
                          f"pobranie {zl(z.kwota)} przy zaległości {zl(sal)} – ponad zaległość z {int(self.koszt_proc*100)}% kosztów o "
@@ -368,7 +386,7 @@ class Walidator:
                     sp_ = self.sprawy[z.sprawa]
                     t_ = sp_.nastepny_termin(z.data - dt.timedelta(days=7))
                     while wymagalna_od(t_) <= z.data:
-                        t_ = sp_.nastepny_termin(t_ + dt.timedelta(days=1))
+                        t_ = sp_.nastepny_termin(wymagalna_od(t_))   # past the shifted end – no loop on the same date
                     k_, w_ = koniec_terminu(t_), wymagalna_od(t_)
                     self.add("R4", "DO_OCENY", pl(z.data), z.sprawa,
                              f"zajęcie ({z.opis}) w dniu, w którym brak zaległej raty (zaległość 0,00 zł; nadpłata {zl(-sal)}); "
@@ -418,10 +436,11 @@ class Walidator:
             if z.typ != "WPLATA":
                 continue
             sp = self.sprawy[z.sprawa]
-            nt = sp.nastepny_termin(z.data)
+            # window ends with the END of the term (art. 111 § 1 and art. 115 KC), not the nominal date:
+            # a deduction on Monday for an instalment due on Sunday is still a deduction before it was due
+            nt = koniec_terminu(sp.nastepny_termin(z.data))
             sal_po = self.saldo(z.sprawa, z.data)            # po wpłacie, koniec dnia
-            pokrywa = sal_po <= 0 and -sal_po >= 0           # brak zaległości po wpłacie
-            if not pokrywa:
+            if sal_po > 0:                                   # po wpłacie nadal zaległość
                 continue
             pobr = [p for p in self.zd if p.typ == "POBRANIE" and p.sprawa == z.sprawa and z.data <= p.data <= nt
                     and p.nr != z.nr and (p.data > z.data or p.nr > z.nr)]
@@ -431,6 +450,7 @@ class Walidator:
                          f"wpłata {zl(z.kwota)} z {pl(z.data)} – po niej brak zaległości (nadpłata {zl(-sal_po)}); mimo to do terminu "
                          f"{pl(nt)} pobrano {zl(suma)} ({', '.join(pl(p.data) + ' ' + zl(p.kwota) for p in pobr)})",
                          "podwójne pokrycie raty – na co zaliczono pobranie; zwrot lub zaliczenie na kolejne raty (karta rozliczeniowa)")
+                self.u[-1]["nr"] = z.nr; self.u[-1]["nr_pobran"] = [p.nr for p in pobr]   # evidence rows (margin check)
             else:
                 self.add("R8", "OK", pl(z.data), z.sprawa,
                          f"wpłata {zl(z.kwota)} z {pl(z.data)}; do terminu {pl(nt)} bez pobrań w tej sprawie", "")
@@ -504,7 +524,7 @@ class Walidator:
         przed = defaultdict(list)
         for z in pob:
             sp = self.sprawy[z.sprawa]
-            dni = (sp.nastepny_termin(z.data) - z.data).days
+            dni = (koniec_terminu(sp.nastepny_termin(z.data)) - z.data).days   # days before the END of the term
             if 0 <= dni <= 2:
                 przed[z.sprawa].append((z, dni))
         for sid, lst in przed.items():
@@ -618,7 +638,9 @@ class Walidator:
         q("Czy pobierano pieniądze przy braku zaległej raty?", "TAK" if n3 else "NIE", f"{n3} pobrań", "tytuł wykonawczy; art. 7 Konstytucji; art. 799 § 1 KPC")
         q("Czy ratę pokrytą Twoją wpłatą mimo to pobrano?", "TAK" if ile("R8") else "NIE", f"{ile('R8')} przypadków", "art. 457 KC")
         if self.wiedza:
-            po = sorted({z.data for z in self.zd if z.typ == "BLOKADA" and z.data >= self.wiedza})
+            # strictly after the knowledge date – same boundary as R7 (a reading on the knowledge day itself
+            # cannot yet show a limitation)
+            po = sorted({z.data for z in self.zd if z.typ == "BLOKADA" and z.data > self.wiedza})
             # no freeze snapshot after the knowledge date = no data (found by the fallibility check, omylnosc.py)
             q("Czy po dacie wiedzy komornika zajęcia ograniczono?",
               "NIE" if ile("R7") else ("TAK" if po else "BRAK DANYCH"),

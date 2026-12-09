@@ -38,9 +38,15 @@ def _pl_kw(x):
     return f"{float(x):,.2f}".replace(",", " ").replace(".", ",") + " zł"
 
 
+def _wiersze_pl(n):
+    return "wiersz" if n == 1 else ("wiersze" if n % 10 in (2, 3, 4) and n % 100 not in (12, 13, 14) else "wierszy")
+
+
 def _wlasny(k, opis):
-    d_ = opis.split(" ")[0].split("-")
-    return len(d_) == 3 and k[2] == f"{d_[2]}.{d_[1]}.{d_[0]}" and k[3] in opis
+    """row description 'YYYY-MM-DD TYPE CASE AMOUNT' is the finding's own evidence (same rule as omylnosc)"""
+    cz = opis.split(" ")
+    d_ = cz[0].split("-")
+    return len(d_) == 3 and len(cz) > 1 and k[3] in opis and O.wlasny_dowod(k, f"{d_[2]}.{d_[1]}.{d_[0]}", cz[1], k[3])
 
 
 def zweryfikowane(path, nagl, wiersze):
@@ -64,16 +70,15 @@ def zweryfikowane(path, nagl, wiersze):
 def wyczerpanie(cfg, nagl, wiersze, dzis, bu, zw, limit=None, pewne=None):
     """Removes rows in combinations of growing size with NO fixed limit: stops only when a level removes no new
     finding (exhausted) or every combination of the relevant rows has been tried. limit=None = no limit."""
-    idx = {O.opis_wiersza(nagl, r): i for i, r in enumerate(wiersze) if r and not (r[0] or "").lstrip().startswith("#")}
+    idx = {l: i for i, l in enumerate(O.etykiety(nagl, wiersze)) if l}
     licz = defaultdict(int)
     for v in zw.values():
         for r in v:
             licz[r] += 1
     if pewne:
         # with a verification file: EVERY row not confirmed by a document is a candidate (from the ground up)
-        kand = [O.opis_wiersza(nagl, r) for i, r in enumerate(wiersze)
-                if r and not (r[0] or "").lstrip().startswith("#") and i not in pewne]
-        kand = [k for k in dict.fromkeys(kand) if k in idx]
+        lab = O.etykiety(nagl, wiersze)
+        kand = [lab[i] for i in range(len(wiersze)) if lab[i] and i not in pewne]
     else:
         kand = [r for r, _ in sorted(licz.items(), key=lambda x: -x[1]) if r in idx]
     upadle = {}                                   # finding -> (level, rows)
@@ -100,6 +105,63 @@ def wyczerpanie(cfg, nagl, wiersze, dzis, bu, zw, limit=None, pewne=None):
     if wyczerpane is None and gora == len(kand):
         wyczerpane = gora            # every combination tried – nothing left to remove
     return dict(poziomy=poziomy, wyczerpane=wyczerpane, upadle=upadle, kandydaci=kand, limit=limit)
+
+
+def margines(sp_path, zd_path, dzis, nagl, wiersze, pewne=None):
+    """Exact margin for money findings – no search: how FEW wrong rows would make the finding fall?
+    Combination search stops at the first level that adds nothing (a stop rule); a finding that needs
+    3 wrong rows can hide behind an empty level 2. Here the answer is computed directly:
+      R3 (deduction with no arrears) and R8 (instalment covered, still deducted) hold while the overpayment
+      before the deduction / after the payment is >= 0; removing credit rows lowers it.
+      R2 (freeze above arrears + costs) holds while freezes > arrears × (1 + buffer); removing credit rows raises arrears.
+    The fewest rows whose removal breaks the inequality = the largest credit rows first (greedy is exact here,
+    every row only lowers the margin). Rows confirmed by a document (pewne) are never counted as wrong.
+    Returns {finding key: (k, [row labels])}; k = None when no removal of credit rows can break it."""
+    from decimal import Decimal as D
+    pewne = pewne or {}
+    W.ART115 = True
+    w = W.Walidator(*W.wczytaj(sp_path, zd_path)[:3], W.d(dzis))
+    u = w.run()
+    lab = O.etykiety(nagl, wiersze)
+    et = lambda e: lab[e.nr - 2] if 0 <= e.nr - 2 < len(lab) else None        # Zdarzenie.nr = CSV line (header = 1)
+    wolne = lambda e: (e.nr - 2) not in pewne
+    kred = lambda sid, warunek: sorted((e for e in w.zd if e.sprawa == sid and e.typ in ("WPLATA", "POBRANIE")
+                                        and warunek(e) and wolne(e)), key=lambda e: -e.kwota)
+
+    def najmniej(rows, potrzeba, scisle):
+        s, wyb = D(0), []
+        for e in rows:
+            if (s > potrzeba) if scisle else (s >= potrzeba):
+                break
+            s += e.kwota; wyb.append(e)
+        ok = (s > potrzeba) if scisle else (s >= potrzeba)
+        return (len(wyb), [et(e) for e in wyb]) if ok else (None, [])
+
+    out, licz = {}, {}
+    for x in u:
+        if x["status"] not in ("NARUSZENIE", "DO_OCENY"):
+            continue
+        k = (x["regula"], x["status"], x["data"], x["sprawa"])
+        licz[k] = licz.get(k, 0) + 1
+        key = k if licz[k] == 1 else k + (f"#{licz[k]}",)
+        sid, dzien = x["sprawa"], W.d("-".join(reversed(x["data"].split("."))))
+        if x["regula"] == "R3" and "przy braku zaległej" in x["fakt"] and x.get("nr"):
+            z = next(e for e in w.zd if e.nr == x["nr"])
+            zapas = -w.saldo(sid, dzien, bez=z)                       # overpayment before the deduction (>= 0)
+            rows = kred(sid, lambda e: e is not z and (e.data < z.data or (e.data == z.data and e.nr < z.nr)))
+            out[key] = najmniej(rows, zapas, scisle=True)
+        elif x["regula"] == "R8" and x.get("nr"):
+            z = next(e for e in w.zd if e.nr == x["nr"]); dowody = set(x.get("nr_pobran", [])) | {z.nr}
+            zapas = -w.saldo(sid, dzien)                              # overpayment at the end of the payment day
+            rows = kred(sid, lambda e: e.nr not in dowody and e.data <= z.data)
+            out[key] = najmniej(rows, zapas, scisle=True)
+        elif x["regula"] == "R2":
+            razem = sum((e.kwota for e in w.zd if e.typ == "BLOKADA" and e.sprawa == sid and e.data == dzien), D(0))
+            sal = w.saldo(sid, dzien)
+            potrzeba = razem / (1 + w.koszt_proc) - sal               # credits that must be wrong to justify the freeze
+            rows = kred(sid, lambda e: e.data <= dzien)
+            out[key] = najmniej(rows, potrzeba, scisle=False)
+    return out
 
 
 def podzial(cfg_path, zd_path, dzis):
@@ -145,9 +207,13 @@ def zbuduj(sp_path, zd_path, dzis, limit=None, wer_path=None):
     pewne = zweryfikowane(wer_path, nagl, wiersze)
     wy = wyczerpanie(cfg, nagl, wiersze, dzis, bu, zw, limit, pewne)
     wy["zweryfikowane"] = len(pewne)
+    mg = margines(sp_path, zd_path, dzis, nagl, wiersze, pewne)
+    # findings the search did not reach: exact margin says they fall at a level deeper than the stop level,
+    # or at a level the search covered but with rows it never combined
+    wy["glebsze"] = {k: v for k, v in mg.items() if v[0] and v[0] >= 2 and k in bu and k not in wy["upadle"]}
     minima, zabojcy, _ = podzial(sp_path, zd_path, dzis)
     kw = kwoty_w_danych(nagl, wiersze)
-    idx = {O.opis_wiersza(nagl, r): i for i, r in enumerate(wiersze) if r and not (r[0] or "").lstrip().startswith("#")}
+    idx = {l: i for i, l in enumerate(O.etykiety(nagl, wiersze)) if l}
 
     def bez(rows_opis):
         usun = {idx[o] for o in rows_opis}
@@ -180,6 +246,11 @@ def zbuduj(sp_path, zd_path, dzis, limit=None, wer_path=None):
         txt = (f"{NAZWY.get(k[0], k[0])} {k[2]} ({k[3]}) trzyma się przy każdym pojedynczym błędzie wiersza, "
                f"ale znika, gdy jednocześnie błędne są {n} wiersze: " + "; ".join(rows) + ".")
         W_.append(dict(t=txt, chk=lambda k=k, rows=rows: k not in bez(rows) and all(k in bez([x]) for x in rows), waga=0.5))
+    for k, (n, rows) in sorted(wy["glebsze"].items(), key=lambda x: (x[1][0], x[0])):
+        txt = (f"{NAZWY.get(k[0], k[0])} {k[2]} ({k[3]}) – rachunek marginesu (bez przeszukiwania): ustalenie upada dopiero, gdy "
+               f"jednocześnie błędne są co najmniej {n} {_wiersze_pl(n)}, np.: " + "; ".join(rows) +
+               f". Przeszukiwanie kombinacji zatrzymało się na poziomie {wy['wyczerpane']} i tej zależności nie pokazało.")
+        W_.append(dict(t=txt, chk=lambda k=k, rows=rows: k not in bez(rows), waga=0.6))
     sids = [x for x in next(iter(minima.values())) if x != "*"]
     if minima:
         mn = min(d["*"] for d in minima.values())
@@ -200,7 +271,7 @@ def zbuduj(sp_path, zd_path, dzis, limit=None, wer_path=None):
         if n >= 2:
             for r in rows:
                 wazn[r] += 1
-    potw = {O.opis_wiersza(nagl, wiersze[i]) for i in pewne}
+    potw = {O.etykiety(nagl, wiersze)[i] for i in pewne}
     top = sorted(((r, v) for r, v in wazn.items() if r not in potw), key=lambda x: -x[1])[:5]   # confirmed rows need no check
     if top:
         W_.append(dict(t="Wiersze niepotwierdzone dokumentem, do sprawdzenia najpierw (najwięcej zależności, z parami i trójkami): " + "; ".join(r for r, _ in top) + ".",
@@ -224,7 +295,8 @@ def zbuduj(sp_path, zd_path, dzis, limit=None, wer_path=None):
 
 def raport(r):
     wy = r["wyczerpanie"]
-    st = (f"WYCZERPANA na poziomie {wy['wyczerpane']} (usuwanie {wy['wyczerpane']} wierszy naraz nie usunęło żadnego nowego ustalenia)"
+    st = (f"WYCZERPANA na poziomie {wy['wyczerpane']} (usuwanie {wy['wyczerpane']} wierszy naraz nie usunęło żadnego nowego ustalenia; "
+          f"reguła stopu – głębsze kombinacje nie są sprawdzone, więc to nie jest dowód, że ich wpływ jest zerowy)"
           if wy["wyczerpane"] else f"NIE wyczerpana do poziomu {wy['limit']} (limit ustawiony ręcznie) – uruchom bez --glebokosc")
     L = [f"# Wnioski narzędzia – {W.pl(W.d(r['dzis']))}", "",
          "*Only an aid for parties and lawyers – not legal advice. Jurysdykcja: tylko prawo polskie. Wnioski wyciąga narzędzie samo; "
@@ -233,6 +305,8 @@ def raport(r):
          (f"**Podstawa:** {wy['zweryfikowane']} wierszy potwierdzonych dokumentem źródłowym nie jest traktowanych jako możliwy błąd danych; "
           f"możliwe błędy szukane w pozostałych {len(wy['kandydaci'])} wierszach (wszystkich, bez wyboru)." if wy.get("zweryfikowane") else
           "**Podstawa:** brak pliku weryfikacji – możliwe błędy szukane w wierszach, od których cokolwiek zależy."), "",
+         (f"**Rachunek marginesu:** {len(wy['glebsze'])} ustaleń upada dopiero przy liczbie błędnych wierszy, której przeszukiwanie nie objęło – "
+          "lista niżej." if wy.get("glebsze") else "**Rachunek marginesu:** nie znalazł zależności głębszych niż przeszukiwanie."), "",
          f"**Wnioski sprawdzone:** {len(r['wnioski'])} · **odrzucone przy sprawdzaniu:** {len(r['odrzucone'])}", "", "## Wnioski (od najmocniejszych)", ""]
     L += [f"{i}. {w['t']} — SPRAWDZONE" for i, w in enumerate(r["wnioski"], 1)]
     if r["odrzucone"]:

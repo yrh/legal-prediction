@@ -26,9 +26,10 @@ Parts
      S5 disclaimer         – every generated report carries the "only an aid / Polish law only" notice
      S6 data integrity     – dates parse, cases exist, amounts > 0, no future dates, no duplicate rows
      S7 reproducibility    – same input data as the previous run ⇒ same findings (otherwise the code drifted)
-     S8 conclusions        – the tool draws its own conclusions (wnioski.py), drives the analysis with no limit until
-                             it is exhausted, and recomputes every conclusion independently; a rejected conclusion
-                             or a non-exhausted analysis is a FAIL
+     S8 conclusions        – the tool draws its own conclusions (wnioski.py), drives the row-removal analysis with no
+                             limit until a level adds nothing new (a stop rule, not a proof that deeper levels are
+                             empty), and recomputes every conclusion independently; a rejected conclusion or an
+                             analysis that never reaches the stop rule is a FAIL
   3. Register  – bledy_auto.json: every FAIL becomes an entry (id, date, check, what, effect); resolved
      entries stay with the date they cleared. This is how the tool learns from its own errors.
   4. Status    – status_samokontroli.json + .md: date, data fingerprint, checks, findings, robust count,
@@ -63,7 +64,7 @@ CHECKS = {
     "S1": "determinism", "S2": "status guard (no CONFIRMED without a finding robust in everything)",
     "S3": "errata lint (no provision recorded as wrong)", "S4": "no intent claims in output",
     "S5": "disclaimer in every report (only an aid + Polish law only)", "S6": "data integrity", "S7": "reproducibility vs previous run",
-    "S8": "own conclusions fact-checked (recomputed independently, amounts exist in data); analysis exhausted with no limit",
+    "S8": "own conclusions fact-checked (recomputed independently, amounts exist in data); row-removal analysis reached its stop rule",
 }
 
 
@@ -119,16 +120,16 @@ def glebokie(cfg, nagl, wiersze, dzis, sp, zd, ustalenia, hot):
                (shows whether moving money between cases removes findings or only moves them)"""
     import itertools
     kand = [r for r, _ in hot]
-    idx = {O.opis_wiersza(nagl, r): i for i, r in enumerate(wiersze) if r and not (r[0] or "").lstrip().startswith("#")}
+    idx = {l: i for i, l in enumerate(O.etykiety(nagl, wiersze)) if l}
     kand = [r for r in kand if r in idx][:14]
     jedno = {(x["regula"], x["status"], x["data"], x["sprawa"]) for x in ustalenia if not x["wiersze"]}
     pary = []
     for a_, b_ in itertools.combinations(kand, 2):
         rr = [r for i, r in enumerate(wiersze) if i not in (idx[a_], idx[b_])]
         u, _ = O.policz(cfg, nagl, rr, dzis)
-        def _wlasny(k, opis):          # a finding always depends on its own evidence row – not a dependency
-            d_ = opis.split(" ")[0].split("-")
-            return len(d_) == 3 and k[2] == f"{d_[2]}.{d_[1]}.{d_[0]}" and k[3] in opis
+        def _wlasny(k, opis):          # own evidence row (same day, case AND evidence type) – not a dependency
+            cz = opis.split(" "); d_ = cz[0].split("-")
+            return len(d_) == 3 and len(cz) > 1 and k[3] in opis and O.wlasny_dowod(k, f"{d_[2]}.{d_[1]}.{d_[0]}", cz[1], k[3])
         ubyt = sorted(k for k in jedno if k not in u and not _wlasny(k, a_) and not _wlasny(k, b_))
         if ubyt:
             pary.append([a_, b_, [f"{k[0]} {k[2]} {k[3]}" for k in ubyt]])

@@ -35,6 +35,11 @@ The project is open, so the only limits are those that can be justified. This do
 | Scope | Bailiff enforcement only (maintenance payments). Civil and criminal law are plans, and each area is a separate, large project. |
 | C++ program | Started: only the deadline calendar is ported, with a 1:1 test against Python over 5,844 days, built on Linux and Windows in CI. Rules and installers are still a plan. |
 | Docker | Image is defined but not yet built in CI. |
+| Row-removal search (wnioski) | Combinations of wrong rows are searched level by level and the search **stops at the first level that adds nothing**. That is a stop rule, not a proof: a finding that needs 3 wrong rows can hide behind an empty level 2 (example: `przyklad/brzegowe`). Since 2026-12-09 an exact margin check covers R2, R3 and R8 without any search; the other rules still rely on the stop rule. |
+| Booking order within a day | Bank statements do not show in which order the bailiff booked a payment and a deduction from the same day. Both orders are tested as an assumption; findings that depend on the order are marked ASSUMPTION, and findings that would appear under the other order are listed separately. |
+| Allocation of payments | Every payment and deduction is credited to the instalments of its own case, in full. The legal order of allocation (costs first, Art. 1025 KPC; Art. 451 KC) is modelled only in the scenario engine (fee and expense variants), not in the base rules. |
+| Notification window (R5) | A notification counts only if it is dated on the day of the act or within 30 days after it; a notification dated before the act is not matched. |
+| Badanie (H0 loop) | The "pursue the result" rounds recompute the same data; they do not feed results back, so they stop after round 2. It is a determinism check. R3 and R4 can never reach CONFIRMED there, because one innocent hypothesis (arrears from before the enforcement / content of the title) always needs a document. |
 | Language | Documentation is in English; code identifiers and some program output are still Polish. |
 
 ## Typical attack vectors (unverified)

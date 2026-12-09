@@ -1,0 +1,15 @@
+data,typ,sprawa,kwota,opis,zrodlo,klucz
+2026-01-05,WPLATA,S1,250.00,,przelew A,
+2026-01-05,WPLATA,S1,250.00,,przelew B,
+2026-01-05,WPLATA,S1,250.00,,przelew C,
+2026-01-05,WPLATA,S1,250.00,,przelew D,
+2026-02-05,POBRANIE,S1,100.00,,bank,
+2026-05-09,WPLATA,S1,500.00,,przelew E,
+2026-05-11,POBRANIE,S1,500.00,,bank,
+2026-06-02,POBRANIE,S1,300.00,,bank,
+2026-06-02,WPLATA,S1,500.00,,przelew F,
+2026-03-02,BLOKADA,S1,700.00,stan blokady,zrzut,k1
+2026-03-02,BLOKADA,S1,700.00,stan blokady,zrzut,k2
+2026-03-03,BLOKADA,S1,700.00,stan blokady,zrzut,k1
+2026-02-20,ZAJECIE,S2,,rachunek,zawiadomienie,
+2026-02-28,POBRANIE,S2,1.00,,bank,

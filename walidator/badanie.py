@@ -11,7 +11,9 @@ Dla każdej anomalii program:
        POTWIERDZONA  – wszystkie H0 obalone na danych (fakt odporny); teza = przepis z reguły
        WYJAŚNIONA    – któraś H0 się utrzymała (anomalia ma zwykłe wyjaśnienie)
        OTWARTA       – H0 nie da się obalić bez dokumentu; podany jest dokument, który rozstrzygnie
-  4. jeśli stan się zmienił, powtarza rundę (nowe ustalenia mogą obalić kolejne H0) – maks. 5 rund.
+  4. powtarza rundę do 5 razy i kończy, gdy stan się nie zmienia. Uczciwie: rundy NIE przekazują sobie wyników
+     (każda liczy od nowa na tych samych danych), więc w praktyce kończy się po 2. rundzie – to kontrola
+     powtarzalności, nie uczenie się. Pętla z informacją zwrotną to wnioski.py + omylnosc.py.
 
 Użycie:
   python badanie.py [--sprawy sprawy.json] [--zdarzenia zdarzenia.csv] [--dzis RRRR-MM-DD] [--out badanie.md]
@@ -111,7 +113,9 @@ class Badanie:
             if x["regula"] != "R3" or "przy braku zaległej" not in x["fakt"]:
                 continue
             sid, dzien = x["sprawa"], W.d("-".join(reversed(x["data"].split("."))))
-            sal = self.w.saldo_rano(sid, dzien)
+            z = next((e for e in self.w.zd if e.nr == x.get("nr")), None)
+            # same balance as rule R3 (including earlier rows of the same day), not the morning balance
+            sal = self.w.saldo(sid, dzien, bez=z) if z is not None else self.w.saldo_rano(sid, dzien)
             nad = -sal
             koszty = (self.w.sprawy[sid].rata * self.w.koszt_proc).quantize(D("0.01"))
             laczne = self.laczne_saldo(dzien)
@@ -188,7 +192,7 @@ class Badanie:
             for d_ in self.snaps(sid):
                 sal = max(self.w.saldo_rano(sid, d_), D(0))
                 nad = self.blokada(sid, d_) - sal * (1 + self.w.koszt_proc)
-                (b if d_ >= self.w.wiedza else a).append(nad)
+                (b if d_ > self.w.wiedza else a).append(nad)     # same boundary as R7: strictly after
             r = t_welch(a, b)
             r1 = t_1(b, 0)
             H = [("H0a: po dacie wiedzy nadmiar zniknął (zajęcie ograniczono)",
