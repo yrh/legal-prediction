@@ -32,7 +32,7 @@ The project is open, so the only limits are those that can be justified. This do
 | Provision verification | The corpus in the repository holds **test excerpts**. Full texts are fetched by `rag_prawo.py ingest` from the Polish Parliament API. Results read from the API may need checking against the Journal of Laws (*Dziennik Ustaw*). |
 | Bailiff costs | The tool assumes a 10% buffer (Art. 27 UKK). Actual costs are known only from the bailiff's settlement statement (*karta rozliczeniowa*). |
 | Input data | Results are only as good as the data the user enters. An error in a bank statement means an error in the result. |
-| Scope | Bailiff enforcement only (maintenance payments). Civil and criminal law are plans, and each area is a separate, large project. |
+| Scope | The method is general. The only rule set implemented today is the reference example: Polish bailiff enforcement of periodic payments. Civil and criminal provisions appear only as pointers; full rule sets for other areas are not written yet. |
 | C++ program | Started: only the deadline calendar is ported, with a 1:1 test against Python over 5,844 days, built on Linux and Windows in CI. Rules and installers are still a plan. |
 | Docker | Image is defined but not yet built in CI. |
 | Language | Documentation is in English; code identifiers and some program output are still Polish. |

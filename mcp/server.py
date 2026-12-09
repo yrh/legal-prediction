@@ -37,7 +37,7 @@ except ImportError:  # 1.x
     from mcp.server.fastmcp import FastMCP as _Server
 
 srv = _Server("legal-prediction", instructions=(
-    "Audit of Polish bailiff enforcement (Polish law only). Facts vs theses, no verdicts, no claims of intent. "
+    "Finding anomalies in legal cases. Reference rule set: Polish bailiff enforcement; the method is the same for any area of law, but this version contains Polish law only. Facts vs theses, no verdicts, no claims of intent. "
     "Paths point to the user's local files: sprawy.json (cases), zdarzenia.csv (events), optional dokumenty.csv. "
     "Never present civil or criminal provisions as findings – they are pointers for a lawyer. Always tell the user this is only an aid for parties and lawyers, not legal advice, and that findings must be checked with a lawyer. Whenever the user disagrees with a result or spots an error, offer report_remark."))
 

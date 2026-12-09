@@ -10,9 +10,7 @@ Status: design, 2026-12-08. Parts already implemented are marked in [ROADMAP.md]
    The tool never issues a verdict. It shows "I see a dependency" and attaches the provision.
 2. **Provision first.** A thesis is built only on a provision whose text was checked against the official source (Polish Parliament API ELI, Journal of Laws) or a published consolidated text, and for amendments as of the date of the event. Provisions not yet checked are marked "to verify". (Today the check is done by hand when a provision is added; automatic re-checking against ELI is part of the daily cycle, which is design only.)
 3. **User data never leaves the user's computer.** Only data after `anonimizuj` and anonymous signals (rule, provision, rating, outcome, month) go out.
-4. **Scope grows in stages.** The tool moves to the next area only after the current one is exhausted (section 6):
-   bailiff enforcement → civil law → criminal law → dependencies between areas.
-   Outside the current area the tool only produces an **extract**: a list of facts and provisions for a legal representative to assess, without theses.
+4. **One method for every area of law.** Bailiff enforcement is the reference example (*wzorzec*): the first rule set, used to build and test the method. It is not a limit and not the prediction itself. Every area (civil, criminal, administrative, …) is meant to be added as a rule set and go through the same method (today the engine is wired to the enforcement rule set; the rule-set interface is on the roadmap): fact vs thesis, dependencies, fallibility, analysis until exhausted, self-check. The planned order of new rule sets (civil → criminal → dependencies between areas, section 6) is a work plan, not a gate. Where no rule set exists yet, the tool still links facts to provisions as pointers for a legal representative, marked "to verify", without verdicts.
 
 ## 1. Data model
 

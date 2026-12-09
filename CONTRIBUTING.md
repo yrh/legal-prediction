@@ -1,6 +1,6 @@
 # Contributing
 
-Scope: **Polish law only.** Rules and provisions must come from Polish statutes (ELI / Dziennik Ustaw) or Polish case law.
+Scope: **any area of law – this version Polish law only.** Bailiff enforcement is the reference example, not a limit; rule sets for other areas are welcome. Rules and provisions must come from Polish statutes (ELI / Dziennik Ustaw) or Polish case law.
 
 Anyone may change the rules, but every change goes in through a pull request and must pass `python bezpieczenstwo/kontrola.py` (it runs automatically in GitHub Actions). Rules: [SECURITY.md](SECURITY.md).
 
