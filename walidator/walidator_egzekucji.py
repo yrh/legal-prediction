@@ -651,8 +651,33 @@ class Walidator:
           "art. 31 ust. 1–2 UKomS")
         return P
 
+    # R9 -------------------------------------------------------------------
+    def r9(self):
+        """A freeze GROWS between two snapshots while no instalment is in arrears (balance <= 0 at the end of
+        the later snapshot day). Separate from R2 (freeze above arrears): R2 measures the level, R9 the act of
+        adding to it before anything fell due. Compared per freeze ID, so a new freeze is not a growth."""
+        dni = sorted({z.data for z in self.zd if z.typ == "BLOKADA"})
+        stan = defaultdict(dict)                       # sid -> {key: amount} at the previous snapshot of that case
+        for dzien in dni:
+            dzis_ = [z for z in self.zd if z.typ == "BLOKADA" and z.data == dzien]
+            for sid in {z.sprawa for z in dzis_}:
+                nowy = {(z.klucz or z.opis or str(z.nr)): z.kwota for z in dzis_ if z.sprawa == sid}
+                poprz = stan.get(sid, {})
+                sal = self.saldo(sid, dzien)
+                for k, v in nowy.items():
+                    if k in poprz and v > poprz[k] and sal <= 0:
+                        sp = self.sprawy[sid]
+                        t_ = sp.nastepny_termin(dzien)
+                        self.add("R9", "DO_OCENY", pl(dzien), sid,
+                                 f"blokada {k}: {zl(poprz[k])} → {zl(v)} (+{zl(v - poprz[k])}) przy braku zaległej raty "
+                                 f"(nadpłata {zl(-sal)}); najbliższa rata płatna do {pl(t_)}, zaległa najwcześniej {pl(wymagalna_od(t_))}",
+                                 "zwiększenie zajęcia, zanim jakakolwiek rata stała się wymagalna – rozmiar zajęcia (art. 799 § 1 KPC); "
+                                 "obrona: art. 1083 § 4 KPC (raty przyszłe)",
+                                 "pismo komornika do banku zwiększające zajęcie (data, kwota, podstawa)")
+                stan[sid] = nowy
+
     def run(self):
-        self.r1(); self.r2_r7(); self.r3(); self.r4_r5_r6(); self.r8()
+        self.r1(); self.r2_r7(); self.r3(); self.r4_r5_r6(); self.r8(); self.r9()
         return self.u
 
 

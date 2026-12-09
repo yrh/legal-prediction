@@ -1,5 +1,5 @@
 {
- "sha256": "bc0d9893031b217f15170c0c8e8653ee6ba5627a9263d61211308535186cdcff",
+ "sha256": "1e257d7a87e0782c2584f0c1bc077a8700b634afd09a5e59a9a2c67edb9667cb",
  "wyniki": {
   "pytania": [
    [
@@ -291,6 +291,30 @@
     "OK",
     "06.08.2026",
     "Sprawa A"
+   ],
+   [
+    "R9",
+    "DO_OCENY",
+    "09.06.2026",
+    "Sprawa A"
+   ],
+   [
+    "R9",
+    "DO_OCENY",
+    "19.06.2026",
+    "Sprawa B"
+   ],
+   [
+    "R9",
+    "DO_OCENY",
+    "09.07.2026",
+    "Sprawa A"
+   ],
+   [
+    "R9",
+    "DO_OCENY",
+    "19.07.2026",
+    "Sprawa B"
    ]
   ],
   "watki": [

@@ -31,7 +31,8 @@ except Exception:
 
 NAZWY = {"R1": "przekazanie wierzycielowi", "R2": "blokada ponad zaległość z kosztami", "R3": "pobranie przy braku zaległej raty",
          "R4": "zajęcie przed wymagalnością raty", "R5": "czynność bez zawiadomienia w danych", "R6": "zajęcie przed wymagalnością (druga sprawa)",
-         "R7": "brak ograniczenia po dacie wiedzy", "R8": "rata pokryta wpłatą, mimo to pobrana"}
+         "R7": "brak ograniczenia po dacie wiedzy", "R8": "rata pokryta wpłatą, mimo to pobrana",
+         "R9": "zwiększenie blokady przy braku zaległości"}
 
 
 def _pl_kw(x):

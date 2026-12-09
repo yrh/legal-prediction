@@ -48,7 +48,7 @@ Folder and file names are Polish legal/technical terms (see the glossary below).
 
 | Module | What it does |
 |---|---|
-| `walidator/walidator_egzekucji.py` | rules R1–R8 (forwarding maintenance to the creditor, freezes above what is owed, deductions without arrears, notifications, authority's knowledge, payment before the deadline), side threads A1–A8, YES/NO control questions |
+| `walidator/walidator_egzekucji.py` | rules R1–R9 (forwarding maintenance to the creditor, freezes above what is owed, deductions without arrears, notifications, authority's knowledge, payment before the deadline, freeze increased while nothing is in arrears), side threads A1–A8, YES/NO control questions |
 | `walidator/scenariusze.py` | the same data under 54 assumption variants (fee, expenses, split of transfers, due dates) – shows **robust** findings |
 | `walidator/razem.py` | several cases as one debt (e.g. two children, two deadlines) |
 | `walidator/zaleznosci_dok.py` | dependencies from documents: reply in only some cases, authority address, communication channel (prediction), knowledge date, 3% rate, "arrears" on a day with none, instalments added before the deadline |

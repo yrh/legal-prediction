@@ -55,7 +55,7 @@ def _cfg_plik(cfg):
 # which row types are a finding's OWN evidence – only those are excused in the leave-one-out test;
 # any other row on the same day and case (e.g. a payment next to a deduction) is a real dependency
 DOWOD = {"R1": {"WPLATA", "POBRANIE", "PRZEKAZANIE"}, "R2": {"BLOKADA"}, "R7": {"BLOKADA"}, "R3": {"POBRANIE"},
-         "R4": {"ZAJECIE"}, "R6": {"ZAJECIE"}, "R5": {"ZAJECIE", "BLOKADA"}, "R8": {"WPLATA"}}
+         "R4": {"ZAJECIE"}, "R6": {"ZAJECIE"}, "R5": {"ZAJECIE", "BLOKADA"}, "R8": {"WPLATA"}, "R9": {"BLOKADA"}}
 
 
 def wlasny_dowod(k, data_pl, typ, sprawa):

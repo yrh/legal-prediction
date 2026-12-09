@@ -456,3 +456,16 @@ def test_wnioski_margines_glebiej_niz_stop():
     assert any("05.02.2026" in w["t"] and "3 wiersze" in w["t"] for w in r["wnioski"])
     # the 31st of the month in S2 no longer crashes, and Art. 115-shifted ends are used everywhere
     assert O.policz(json.load(open(sp, encoding="utf-8")), nag, rows, "2026-06-30")[0]
+
+
+def test_r9_przyrost_blokady_bez_zaleglosci():
+    # rata 500 do 10. dnia; 05.01 wpłata 600 (nadpłata); blokada k: 300 (06.01) → 801.20 (08.01) przed terminem 12.01
+    u = run([("2026-01-05", "WPLATA", "S", "600", "", "", ""),
+             ("2026-01-06", "BLOKADA", "S", "300", "", "", "k"),
+             ("2026-01-08", "BLOKADA", "S", "801.20", "", "", "k"),
+             ("2026-01-08", "BLOKADA", "S", "50", "", "", "nowa")], "2026-01-09")   # a new freeze ID is not a growth
+    r9 = pick(u, "R9")
+    assert len(r9) == 1 and "+501,20" in r9[0]["fakt"] and "nadpłata 600,00" in r9[0]["fakt"], r9
+    # once the instalment is in arrears, growth is no longer R9
+    u2 = run([("2026-01-06", "BLOKADA", "S", "300", "", "", "k"), ("2026-01-20", "BLOKADA", "S", "800", "", "", "k")], "2026-01-21")
+    assert not pick(u2, "R9")
