@@ -2,9 +2,12 @@
 
 Legend: ✅ done (in code, tested) · 🟡 partly done · ⬜ design only / not started
 
-## Phase 1 – Reference module: bailiff enforcement (maintenance payments)
+## Phase 1 – Method + reference rule set (Polish bailiff enforcement)
 
-The method (fact/thesis, fallibility, scenarios, gates) is general; this module is the pattern every other area must match.
+The method below is general; enforcement is the reference example it was built on, not the scope.
+
+- ⬜ Rule-set interface: plug any area of law into the same engine (facts vs theses, fallibility, exhaustion, self-check). Today the engine calls the enforcement rule set directly.
+
 - ✅ Day-by-day balance per case (instalments, payments, deductions, freezes)
 - ✅ Deadlines per Polish Civil Code (Art. 111 § 1, Art. 115 – Saturdays/holidays)
 - ✅ Rules R1–R8, side threads A1–A8, YES/NO questions

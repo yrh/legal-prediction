@@ -2,6 +2,7 @@
 
 ## Principles
 
+0. **GDPR (RODO) first.** Every change is checked against GDPR before anything else – see [CONTRIBUTING.md](CONTRIBUTING.md#before-anything-gdpr-rodo-check-comes-first). If in doubt, it does not go in.
 1. **Data is anonymised.** No personal data and no identifiable case data goes into the repository or the shared pool. Anyone who wants to share a case first runs it through `walidator/anonimizuj.py`.
 2. **Anyone may change the rules.** Rules, weights, errata, the RAG corpus and scenarios can all be changed. Every change goes in through a pull request only.
 3. **Every change passes automated security checks.** `bezpieczenstwo/kontrola.py` runs in GitHub Actions on every PR before anyone can merge it:

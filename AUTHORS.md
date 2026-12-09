@@ -6,7 +6,7 @@
 
 **Co-authors** are everyone who connects the tool and contributes data, verification or calibration that passes the quality gates. Contributions can come from an account or anonymously, under a unique ID (rules: ALGORITHM.md, section 5a). The list is in [CONTRIBUTORS.md](CONTRIBUTORS.md).
 
-The tool is a contribution to the community: free, open, for anyone who wants to check their bailiff enforcement.
+The tool is a contribution to the community: free, open, for anyone who wants to see the anomalies in their legal case. Bailiff enforcement is the reference example.
 
 ## Maintainer's statement
 
