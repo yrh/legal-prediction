@@ -507,3 +507,43 @@ def test_import_ocen_odrzuca_spoza_wzoru():
         assert list(w) == ["R3|KPC:889"] and w["R3|KPC:889"]["t"] == 1
     finally:
         R.WAGI = stare
+
+
+def test_rozproszone_podpis_i_kontrola():
+    """distributed shards: merge equals one run; forged, re-signed, incomplete or foreign results are rejected"""
+    import copy
+    import rozproszone as RZ
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+    tu = os.path.dirname(os.path.abspath(__file__))
+    sp, zd = (os.path.join(tu, "..", "przyklad", "brzegowe", n) for n in ("sprawy.json", "zdarzenia.csv"))
+    zad = RZ.zadanie(sp, zd, "2026-12-10", 2, 3)
+    k1, k2 = Ed25519PrivateKey.generate(), Ed25519PrivateKey.generate()
+    wyn = [RZ.licz(zad, sp, zd, i, k1 if i % 2 else k2) for i in range(3)]
+    p = RZ.polacz(zad, wyn, sp, zd)
+    assert p["kompletne"] and not p["odrzucone"]
+    jeden = RZ.polacz(dict(zad, czesci=1), [RZ.licz(dict(zad, czesci=1), sp, zd, 0, k1)], sp, zd)
+    assert {tuple(x["ustalenie"]) for x in p["upadle"]} == {tuple(x["ustalenie"]) for x in jeden["upadle"]}
+    # 1) payload changed after signing
+    zly = copy.deepcopy(wyn[0]); zly["payload"]["policzono"] -= 1
+    # 2) participant hides results and re-signs with own key: the spot check (whole shard sampled) catches it
+    ukryty = copy.deepcopy(wyn[1])
+    if ukryty["payload"]["wyniki"]:
+        ukryty["payload"]["wyniki"] = []
+        k3 = Ed25519PrivateKey.generate(); pub = RZ.publiczny_hex(k3)
+        ukryty.update(klucz_publiczny=pub, uczestnik=RZ.id_uczestnika(pub), podpis=k3.sign(RZ.kanon(ukryty["payload"])).hex())
+    # 3) result for another task (different fingerprint)
+    obcy = copy.deepcopy(wyn[2]); obcy["payload"]["odcisk"] = "0" * 64
+    obcy["podpis"] = k1.sign(RZ.kanon(obcy["payload"])).hex(); obcy["klucz_publiczny"] = RZ.publiczny_hex(k1)
+    obcy["uczestnik"] = RZ.id_uczestnika(obcy["klucz_publiczny"])
+    r = RZ.polacz(zad, [zly, ukryty, obcy], sp, zd, probka=10 ** 6)
+    powody = " | ".join(x["powod"] for x in r["odrzucone"])
+    assert "invalid signature" in powody and "does not belong" in powody
+    if wyn[1]["payload"]["wyniki"]:
+        assert "spot check" in powody
+    assert not r["kompletne"] and r["brakujace"] == [0, 1, 2]
+    # non-anonymised data never becomes a task
+    try:
+        RZ.zadanie(os.path.join(tu, "..", "przyklad", "sprawy.json"), os.path.join(tu, "..", "przyklad", "zdarzenia.csv"), "2026-12-10", 2, 2)
+        assert False, "non-anonymised data accepted"
+    except ValueError as e:
+        assert "anonymised" in str(e)

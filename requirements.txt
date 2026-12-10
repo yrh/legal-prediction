@@ -3,3 +3,4 @@ numpy>=1.26
 pytest>=8
 pypdf>=4
 mcp>=1.2
+cryptography>=42

@@ -36,8 +36,8 @@ The method below is general; enforcement is the reference example it was built o
 
 ## Phase 3 – Community and distribution
 - 🟡 Anonymous export/import of ratings
-- ⬜ Unique participant ID (Ed25519), offline queue, account linking
-- ⬜ Distributed aggregation of signals, reputation, Sybil protection
+- 🟡 Unique participant ID (Ed25519): done for distributed computation (`walidator/rozproszone.py`); offline queue and account linking not built
+- 🟡 Distributed computation: participants give CPU time only – signed shard results, spot-check recomputation, merge without a server (`walidator/rozproszone.py`). Aggregation of rating signals, reputation and Sybil protection not built
 - ⬜ Rest of the daily cycle: law updates, hypotheses, predictions checked by later data (the daily self-check already runs)
 
 ## Phase 3a – Integration
