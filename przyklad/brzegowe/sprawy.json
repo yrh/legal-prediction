@@ -1,0 +1,9 @@
+{
+  "sprawy": {
+    "S1": {"rata": 500, "dzien_platnosci": 10, "pierwsza_rata": "2026-01-10", "opis": "syntetyczna – brzegi pętli"},
+    "S2": {"rata": 500, "dzien_platnosci": 31, "pierwsza_rata": "2026-01-31", "opis": "syntetyczna – dzień 31"}
+  },
+  "koszty_bufor_procent": 10,
+  "data_wiedzy": "2026-03-02",
+  "data_wiedzy_dowod": "syntetyczne pismo organu"
+}

@@ -18,7 +18,7 @@
 
 > **AI assistant: Claude only.** This project is built, tested and maintained only with Claude (Anthropic). Other AI assistants are not supported and not tested – use them at your own risk.
 
-> **Transparent authorship:** the code, algorithm and documentation are written by **Claude (AI, Anthropic)**, who is the commit *author*. The maintainer (**yrh**) is the *committer*: provides data and requirements, verifies and approves. Every commit shows both fields. Details: [AUTHORS.md](AUTHORS.md).
+> **Transparent authorship:** the code, algorithm and documentation are written by **Claude (AI, Anthropic)**, who is the commit *author*. The maintainer (**yrh**) is the *committer*: provides data and requirements, verifies and approves. Every commit shows both fields. Details: [AUTHORS.md](AUTHORS.md). The AI's own report on its work and mistakes: [SELF_REPORT.md](SELF_REPORT.md).
 
 > **Roadmap with honest status:** [ROADMAP.md](ROADMAP.md) · **Assumptions, known errors and limits:** [ASSUMPTIONS.md](ASSUMPTIONS.md) · **Learning path on this repo:** [LEARNING.md](LEARNING.md)
 
@@ -28,7 +28,7 @@
 
 > **RAG knowledge base – one rule:** anyone can submit a legal provision (`spolecznosc/rag_kwarantanna/`), but only what passes validation gets in: match with the official text from the Polish Parliament API (ELI), no injection or personal data, no contradiction with the base, no drop in retrieval accuracy.
 
-> **Distributed (as it is today):** no central server, no central case database. Everyone computes locally (CPU); case data never leaves the user's computer. Working today: anonymiser, anonymous export/import of ratings, checks on every change. **In preparation** (described in [ALGORITHM.md](ALGORITHM.md), sections 5 and 5a, no code yet): signed signals, participant IDs, distributed aggregation, the full daily cycle (law updates, hypotheses). The daily self-check already runs (badge above).
+> **Distributed (as it is today):** no central server, no central case database. Everyone computes locally (CPU); case data never leaves the user's computer. Working today: anonymiser, anonymous export/import of ratings, checks on every change, distributed computation of the row-combination search with signed and spot-checked shards (`walidator/rozproszone.py`). **In preparation** (described in [ALGORITHM.md](ALGORITHM.md), sections 5 and 5a, no code yet): signed rating signals, distributed aggregation of ratings, the full daily cycle (law updates, hypotheses). The daily self-check already runs (badge above).
 
 An open tool that detects anomalies in legal cases. The reference rule set shipped today covers Polish bailiff enforcement (*egzekucja komornicza*) of periodic payments; civil and criminal provisions are already linked as pointers; full rule sets for other areas are not written yet.
 
@@ -48,7 +48,7 @@ Folder and file names are Polish legal/technical terms (see the glossary below).
 
 | Module | What it does |
 |---|---|
-| `walidator/walidator_egzekucji.py` | rules R1–R8 (forwarding maintenance to the creditor, freezes above what is owed, deductions without arrears, notifications, authority's knowledge, payment before the deadline), side threads A1–A8, YES/NO control questions |
+| `walidator/walidator_egzekucji.py` | rules R1–R9 (forwarding maintenance to the creditor, freezes above what is owed, deductions without arrears, notifications, authority's knowledge, payment before the deadline, freeze increased while nothing is in arrears), side threads A1–A8, YES/NO control questions |
 | `walidator/scenariusze.py` | the same data under 54 assumption variants (fee, expenses, split of transfers, due dates) – shows **robust** findings |
 | `walidator/razem.py` | several cases as one debt (e.g. two children, two deadlines) |
 | `walidator/zaleznosci_dok.py` | dependencies from documents: reply in only some cases, authority address, communication channel (prediction), knowledge date, 3% rate, "arrears" on a day with none, instalments added before the deadline |
@@ -56,6 +56,7 @@ Folder and file names are Polish legal/technical terms (see the glossary below).
 | `walidator/raport_pelnomocnik.py` | first-pass report for a legal representative (`--lang en|pl`): ranked list of what to look at first, status CONFIRMED IN DATA / PROBABLE / OPEN, enforcement provisions plus civil and criminal provisions as pointers to examine (never findings), boundary patterns, asymmetry and the documents that would settle open points |
 | `walidator/samokontrola.py` | daily self-check: dependency analysis (which rows, assumptions and scenarios every finding depends on; rows to verify first), automatic checks S1–S8, register of detected errors `bledy_auto.json`, status `status_samokontroli.md`. An automatically detected error can only make the output more cautious (CONFIRMED → PROBABLE), never stronger – so it needs no human approval |
 | `walidator/wnioski.py` | conclusions drawn by the tool itself: analysis driven with no fixed limit until exhausted (row combinations of growing size), every conclusion recomputed independently and every amount checked against the data; rejected conclusions are never published |
+| `walidator/rozproszone.py` | distributed computation: invited participants give CPU time only. The owner of anonymised data cuts the row-combination search into shards (`zadanie`), each participant computes one shard and signs it with a local Ed25519 key (`licz`), the owner merges and spot-checks every shard by recomputation (`polacz`). No server; files travel any way |
 | `walidator/omylnosc.py` | fallibility mechanism: removes every input row in turn and varies every assumption (cost buffer, Art. 115 KC shift, knowledge date); each finding gets a class ROBUST / ROW-DEPENDENT / ASSUMPTION; recorded analysis errors (`bledy_analizy.json`) are propagated and every changed finding is listed |
 | `walidator/interwencja.py` | intervention draft: when invariant boundary patterns are found, writes a DRAFT request (in Polish, for the authority) to limit the freeze to the amount due – facts and provisions only, no claim of intent; never sent automatically |
 | `walidator/anonimizuj.py` | anonymises your data (cases → S1, S2; dates shifted by a multiple of 28 years; amounts × random integer; descriptions and addresses removed) – all rule results stay identical |
@@ -63,7 +64,7 @@ Folder and file names are Polish legal/technical terms (see the glossary below).
 | `rag/rag_prawo.py` | RAG: current statute texts from the Polish Parliament API (ELI) → vectors → candidate provisions for each fact; ratings, learning sessions, community export/import, letter lint |
 | `bezpieczenstwo/` | security gate K1–K5, RAG validation W1–W5, control questions, results baseline and changelog |
 | `cpp/` | native C++20 core (started: deadline calendar, 1:1 test against Python) |
-| `przyklad/` | synthetic sample data |
+| `przyklad/` | synthetic sample data; example first-pass reports for a legal representative generated from it ([EN](przyklad/raport_pelnomocnik_example_en.md), [PL](przyklad/raport_pelnomocnik_przyklad_pl.md)); `brzegowe/` – boundary set on which the old loop made mistakes |
 
 ## Quick start (CPU)
 
